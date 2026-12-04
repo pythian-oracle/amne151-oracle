@@ -16,6 +16,16 @@
   var playersUnsub = null;
   var allAnswersUnsub = null;
   var boardVisible = false;
+  var LS_LIVE = 'sphinx-host-live-answers';
+  var LS_NAMES = 'sphinx-host-show-names';
+
+  /** Host-screen-only options (never written to Firebase). Live wall defaults ON; names default OFF. */
+  function lsGet(key, dflt) {
+    try { var v = localStorage.getItem(key); return v == null ? dflt : v; } catch (e) { return dflt; }
+  }
+  function lsSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+  function liveAnswersOn() { return lsGet(LS_LIVE, '1') === '1'; }
+  function showNamesOn() { return lsGet(LS_NAMES, '0') === '1'; }
 
   function show(el) { el.classList.remove('hidden'); }
   function hide(el) { el.classList.add('hidden'); }
@@ -376,6 +386,31 @@
     });
   }
 
+  /** Live response wall: one big card per submitted write-in answer, newest first. */
+  function renderAnswerWall(container) {
+    var entries = [], key, i, html, nick, showNames = showNamesOn();
+    show(container);
+    container.classList.add('answer-wall');
+    for (key in (currentAnswers || {})) {
+      if (Object.prototype.hasOwnProperty.call(currentAnswers, key) && currentAnswers[key] && currentAnswers[key].raw) {
+        entries.push({ uid: key, ans: currentAnswers[key] });
+      }
+    }
+    entries.sort(function (a, b) { return (b.ans.at || 0) - (a.ans.at || 0); });
+    if (!entries.length) {
+      container.innerHTML = '<p class="hint">Answers will appear here as students send them…</p>';
+      return;
+    }
+    html = '';
+    for (i = 0; i < entries.length; i++) {
+      nick = (playersMap && playersMap[entries[i].uid] && playersMap[entries[i].uid].nick) || '';
+      html += '<div class="open-card">' + escapeHtml(entries[i].ans.raw || '') +
+        (showNames && nick ? '<span class="wall-name">' + escapeHtml(nick) + '</span>' : '') +
+        '</div>';
+    }
+    container.innerHTML = html;
+  }
+
   function renderResults() {
     var qIndex = currentMeta ? currentMeta.currentQ : 0;
     var q = questionAt(qIndex);
@@ -394,6 +429,7 @@
     hide(bars); hide(openCards);
     bars.innerHTML = '';
     openCards.innerHTML = '';
+    openCards.classList.remove('answer-wall');
     if (!q) return;
     k = QuizNormalize.questionKind(q);
     revealed = !!(currentMeta && currentMeta.revealed);
@@ -404,8 +440,8 @@
       cloud.innerHTML = '';
     }
 
-    if (k !== 'mc' && k !== 'cloud' && !revealed) {
-      // Write-in answers (short / open) stay hidden until reveal.
+    if (k !== 'mc' && k !== 'cloud' && !revealed && !liveAnswersOn()) {
+      // Write-in answers (short / open) stay hidden until reveal (host turned the live wall off).
       show(bars);
       bars.innerHTML = '<p class="hint hard-hidden">Students are typing their answers. ' +
         'Answers stay hidden until you reveal.</p>';
@@ -445,25 +481,8 @@
           ? groups.map(function (g) { return '<span>' + escapeHtml(g.label) + '</span>'; }).join(' ')
           : '<span style="color:var(--muted)">Words will gather here…</span>';
       }
-    } else if (k === 'open') {
-      show(openCards);
-      var entries = [];
-      var key;
-      for (key in (currentAnswers || {})) {
-        if (Object.prototype.hasOwnProperty.call(currentAnswers, key) && currentAnswers[key]) {
-          entries.push(currentAnswers[key]);
-        }
-      }
-      entries.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
-      if (!entries.length) {
-        openCards.innerHTML = '<p class="hint">Open answers will appear as cards…</p>';
-      } else {
-        html = '';
-        for (i = 0; i < entries.length; i++) {
-          html += '<div class="open-card">' + escapeHtml(entries[i].raw || '') + '</div>';
-        }
-        openCards.innerHTML = html;
-      }
+    } else if (k === 'open' || ((k === 'short' || k === 'type') && !revealed)) {
+      renderAnswerWall(openCards);
     } else {
       // short / legacy type — frequency bars
       show(bars);
@@ -567,6 +586,7 @@
     playersUnsub = fb.onValue(fb.ref('rooms/' + code + '/players'), function (snap) {
       playersMap = snap.val() || {};
       if (boardVisible) renderLeaderboard(false);
+      if (currentMeta) renderResults();
     });
     allAnswersUnsub = fb.onValue(fb.ref('rooms/' + code + '/answers'), function (snap) {
       answersTree = snap.val() || {};
@@ -857,6 +877,20 @@
   if ($('reviewFromPodiumBtn')) $('reviewFromPodiumBtn').addEventListener('click', onReview);
   if ($('closeReviewBtn')) $('closeReviewBtn').addEventListener('click', hideHostReview);
   $('endBtn').addEventListener('click', onEnd);
+  if ($('liveAnswersToggle')) {
+    $('liveAnswersToggle').checked = liveAnswersOn();
+    $('liveAnswersToggle').addEventListener('change', function () {
+      lsSet(LS_LIVE, this.checked ? '1' : '0');
+      if (currentMeta) renderResults();
+    });
+  }
+  if ($('showNamesToggle')) {
+    $('showNamesToggle').checked = showNamesOn();
+    $('showNamesToggle').addEventListener('change', function () {
+      lsSet(LS_NAMES, this.checked ? '1' : '0');
+      if (currentMeta) renderResults();
+    });
+  }
 
   if (!SphinxFirebase.isConfigured()) {
     showConfigBanner(

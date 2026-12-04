@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sphinx — presenter · AMNE 151</title>
-  <link rel="stylesheet" href="quiz.css?v=202610301205">
+  <link rel="stylesheet" href="quiz.css?v=202612032140">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -49,6 +49,10 @@
           <div id="hmGateBox" class="hm-gate hidden" role="group" aria-label="Hard Mode decision"></div>
           <div id="barsWrap">
             <h3 style="font-weight:normal;font-size:1.1rem;margin:.4rem 0">Live answers</h3>
+            <div class="wall-opts">
+              <label><input type="checkbox" id="liveAnswersToggle" checked> Show typed answers live (before reveal)</label>
+              <label><input type="checkbox" id="showNamesToggle"> Show nicknames</label>
+            </div>
             <div class="bars" id="bars"></div>
             <div class="cloud hidden" id="cloud" aria-label="Word cloud"></div>
             <div class="open-cards hidden" id="openCards" aria-label="Open answers"></div>
@@ -86,6 +90,6 @@
   <script src="normalize.js?v=202610301205"></script>
   <script src="firebase-config.js?v=202610301205"></script>
   <script src="firebase-app.js?v=202610301205"></script>
-  <script src="host.js?v=202610301205"></script>
+  <script src="host.js?v=202612032140"></script>
 </body>
 </html>
