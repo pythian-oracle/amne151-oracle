@@ -218,18 +218,28 @@
       "id": "bd1",
       "section": "Myth",
       "type": "mc",
-      "multi": false,
-      "prompt": "Which of these is a myth involving a bird?",
+      "multi": true,
+      "prompt": "Which of these myths involve a bird?",
       "options": [
-        "Tantalus serving Pelops",
-        "Philemon and Baucis",
-        "The cattle of Helios",
-        "Leda and the swan"
+        "Scylla",
+        "Janus",
+        "Polyphemus",
+        "Ixion",
+        "Prometheus",
+        "Tantalus",
+        "Pelops",
+        "Nisus",
+        "Perdix",
+        "Leda"
       ],
       "correct": [
-        3
+        0,
+        4,
+        7,
+        8,
+        9
       ],
-      "revealNote": "Leda and the swan (Zeus comes to Leda as a swan). Other examples from our readings: Scylla and Nisus become birds (Metamorphoses 8.1–151); Perdix becomes a partridge (8.236–259); Meleager’s sisters become guinea-fowl (8.533–546); the Stymphalian birds (Apollodorus 2.5.6); the eagle of Prometheus (2.5.11); and the iunx in Pindar, Pythian 4.213–219."
+      "revealNote": "Bird myths from lecture and readings: Leda (Zeus as a swan); Scylla and Nisus, who become birds (Ovid, Metamorphoses 8.1–151; this Scylla is Nisus’s daughter, not the sea-monster of Odyssey 12); Perdix, turned into a partridge (8.236–259); and Prometheus, whose liver is eaten by an eagle (Apollodorus 2.5.11). Other course examples not listed as options include Meleager’s sisters, the Stymphalian birds, and the iunx."
     },
     {
       "id": "pa1",
@@ -252,18 +262,25 @@
       "id": "od1",
       "section": "Odyssey",
       "type": "mc",
-      "multi": false,
-      "prompt": "Is Odysseus a hero or an anti-hero? What would you include in the discussion?",
+      "multi": true,
+      "prompt": "Which of the following are epithets used to describe Odysseus?",
       "options": [
-        "List his epithets only, with no reference to any scene",
-        "Discuss only Roman foundation legends, not Homer",
-        "Use only later books of the Odyssey, not the assigned ones",
-        "Define hero and anti-hero, and tie each point to a scene"
+        "swift-footed",
+        "adept survivor",
+        "rosy-fingered",
+        "Earth-Shaker",
+        "resourceful",
+        "city-sacker",
+        "bright-eyed",
+        "lord of lies"
       ],
       "correct": [
-        3
+        1,
+        4,
+        5,
+        7
       ],
-      "revealNote": "There is no single right answer. A strong discussion defines its terms and argues from specific scenes (hero: metis, nostos, Iliad 10, Odyssey 9–12; anti-hero: feigned madness, Palamedes, Ismarus, Dolon, naming himself to the Cyclops, the loss of his companions)."
+      "revealNote": "Emily Wilson (recommended on the syllabus), in the assigned Odyssey 9–12: “Wily Odysseus, the lord of lies” (start of Book 9); “city-sacker” (he names himself to Polyphemus); Circe calls him “resourceful” (Book 10); Achilles in the underworld calls him “adept survivor” (Book 11). Her opening (Book 1, not assigned) is “Tell me about a complicated man.” The others are epithets of Achilles, Athene, Dawn and Poseidon in the assigned Iliad (Kline) and Odyssey (Wilson)."
     },
     {
       "id": "iu1",
@@ -346,18 +363,25 @@
       "id": "an1",
       "section": "Myth",
       "type": "mc",
-      "multi": false,
-      "prompt": "Which of these is a way animals are used in myth?",
+      "multi": true,
+      "prompt": "Which of these figures are closely associated with an animal?",
       "options": [
-        "As the usual narrators of epic, in place of the Muses",
-        "As the only gods the Romans worshipped",
-        "As sacrificial victims, or as herds that cause conflict",
-        "As replacements for writing in early Rome"
+        "Pasiphae",
+        "Palamedes",
+        "Leda",
+        "Scylla",
+        "Tantalus",
+        "Mnemosyne",
+        "Europa",
+        "Janus"
       ],
       "correct": [
-        2
+        0,
+        2,
+        3,
+        6
       ],
-      "revealNote": "Uses in our readings include monsters to slay, sacrificial victims (the hecatomb in Iliad 1; sheep in Odyssey 11), disguises or transformations, guardians, hybrids, herds as wealth and sources of conflict (Geryon, Apollo, Helios), and omens or attributes."
+      "revealNote": "Leda (Zeus as a swan, lecture); Europa (Zeus as a bull); Scylla, daughter of Nisus, becomes a bird (Ovid, Metamorphoses 8); Pasiphae and the bull, mother of the Minotaur (lecture / heroic myth)."
     },
     {
       "id": "ka3",
@@ -402,7 +426,7 @@
       "options": [
         "Perseus",
         "Argus",
-        "Hermes (the slayer of Argus)",
+        "Hermes",
         "Apollo"
       ],
       "correct": [
@@ -465,35 +489,47 @@
       "id": "an2",
       "section": "Myth",
       "type": "mc",
-      "multi": false,
-      "prompt": "Which of these is a story of anthropophagy (cannibalism)?",
+      "multi": true,
+      "prompt": "Which of these are associated with anthropophagy (cannibalism)?",
       "options": [
-        "Tantalus serving Pelops, or the Cyclops eating Odysseus’ men",
-        "Daedalus and Icarus",
-        "Philemon and Baucis entertaining the gods",
-        "Hermes stealing Apollo’s cattle"
+        "Pelops",
+        "Achilles",
+        "Palamedes",
+        "Icarus",
+        "Tantalus",
+        "Laestrygonians",
+        "Polyphemus",
+        "Leto"
       ],
       "correct": [
-        0
+        0,
+        4,
+        5,
+        6
       ],
-      "revealNote": "Examples: Tantalus serves Pelops to the gods (Johnston, “Tantalus Tests the Gods”); Polyphemus devours Odysseus’ men (Odyssey 9.287–298); the Laestrygonians (Odyssey 10.116); the man-eating mares of Diomedes (Apollodorus 2.5.8). Cronus swallowing his children (Theogony 459–491) is related, but the victims are gods."
+      "revealNote": "Tantalus serves Pelops to the gods (Johnston); Polyphemus eats Odysseus’ men (Odyssey 9); the Laestrygonians (Odyssey 10). The man-eating mares of Diomedes and Cronus swallowing his children are also related examples, not listed here."
     },
     {
       "id": "wa1",
       "section": "Myth",
       "type": "mc",
-      "multi": false,
-      "prompt": "Which of these is a way bodies of water are meaningful in myth?",
+      "multi": true,
+      "prompt": "Which of the following is a river in myth?",
       "options": [
-        "They are the only places Roman-only deities may be worshipped",
-        "Homer uses them only as decoration, never as settings",
-        "Heroes never cross them",
-        "They mark boundaries and transitions, such as underworld rivers"
+        "Pieria",
+        "Ida",
+        "Ithaca",
+        "Simoeis",
+        "Lethe",
+        "Styx",
+        "Aulis"
       ],
       "correct": [
-        3
+        3,
+        4,
+        5
       ],
-      "revealNote": "Water marks boundaries and transitions: underworld rivers (Styx, Acheron, Cocytus, Pyriphlegethon, Odyssey 10.513–515), the lake of Memory on the gold tablets, and Okeanos (Odyssey 11.13). The sea tests heroes (Poseidon’s anger, Odyssey 9.528; Jason, Pindar, Pythian 4). River gods appear in Metamorphoses 8. Water also purifies (Heracles and the Augean stables, Apollodorus 2.5.5)."
+      "revealNote": "Styx (the river by which the gods swear, Hesiod, Theogony 775–806, and an underworld river in Odyssey 10); Simoeis (a river of Troy, listed among the river-children of Tethys and Okeanos in Theogony 337–345); Lethe, the water of forgetting on the Orphic gold tablets (Lecture 12). Ida, Ithaca, Aulis and Pieria are places, not rivers."
     },
     {
       "id": "ri1",
@@ -516,18 +552,25 @@
       "id": "ca1",
       "section": "Heroes",
       "type": "mc",
-      "multi": false,
-      "prompt": "Which of these are two stories of stolen cattle in our readings?",
+      "multi": true,
+      "prompt": "Which of the following figures stole cattle?",
       "options": [
-        "Demeter and Persephone; Philemon and Baucis",
-        "Scylla and Nisus; Daedalus and Icarus",
-        "Hermes steals Apollo’s cattle; Heracles drives off Geryon’s",
-        "Tantalus and Pelops; Leda and the swan"
+        "Cacus",
+        "Leto",
+        "Palamedes",
+        "Hermes",
+        "Heracles",
+        "Achilles",
+        "Odysseus’ crew",
+        "Tantalus"
       ],
       "correct": [
-        2
+        0,
+        3,
+        4,
+        6
       ],
-      "revealNote": "Hermes steals Apollo’s cattle (Homeric Hymn 4); Heracles drives off Geryon’s cattle (Apollodorus 2.5.10), and in Livy 1.7 Cacus steals some of them. Odysseus’ crew kill the cattle of Helios (Odyssey 12); strictly those are killed rather than stolen."
+      "revealNote": "Hermes steals Apollo’s cattle (Homeric Hymn 4); Odysseus’ crew slaughter the cattle of Helios (Odyssey 12); Heracles drives off Geryon’s cattle (Apollodorus 2.5.10); Cacus steals some of those cattle (Livy 1.7)."
     },
     {
       "id": "my1",
@@ -583,36 +626,20 @@
     {
       "id": "de1",
       "section": "Death",
-      "type": "mc",
-      "multi": false,
+      "type": "open",
       "prompt": "How might myth have helped ancient Greeks and Romans face death and disasters like famine, plague, and war?",
-      "options": [
-        "It taught that the gods never cause plague or famine",
-        "It can explain misfortune and offer hope through initiation, as in the Hymn to Demeter and the gold tablets",
-        "It forbade memory (kleos) and hero cult",
-        "It claimed that death could not be faced through ritual"
-      ],
-      "correct": [
-        1
-      ],
-      "revealNote": "Myth can explain why death and misfortune exist (Persephone and the seasons; Demeter’s famine, Homeric Hymn 2). It offers hope through initiation (Hymn 2.480–482; Orphic gold tablets). It gives meaning through kleos and hero cult, frames suffering as the gods’ anger answerable by ritual (Iliad 1), shows transformation (Metamorphoses 8), and lets audiences face loss communally (Medea; Odyssey 11)."
+      "accepted": [],
+      "modelAnswer": "Possible points: myth explains why death and misfortune exist, for example the seasons and Persephone’s third of the year below (Homeric Hymn 2), or Demeter’s famine (Hymn 2.305–313). It offers hope through initiation: “Happy is he among men … who has seen these mysteries” (Hymn 2.480–482) and the instructions on the Orphic gold tablets. It gives meaning through memory and fame (kleos) and through hero cult. It frames suffering as the gods’ anger and answerable by sacrifice and ritual (Apollo’s plague in the Trojan War, Iliad 1). It shows transformation and continuity (Philemon and Baucis becoming trees, Ovid, Metamorphoses 8; Scylla as a bird). And it lets audiences face loss communally, through tragedy such as the Medea, and through the Odyssey’s descent.",
+      "revealNote": null
     },
     {
       "id": "so1",
       "section": "Myth",
-      "type": "mc",
-      "multi": false,
+      "type": "open",
       "prompt": "In the texts we read, do you think myth perpetuates or challenges social values?",
-      "options": [
-        "The lecture says myth only entertains, and never touches values",
-        "Either or both, if you support it with examples",
-        "Myth never challenges social values in any text we read",
-        "Only Roman texts challenge values; Greek texts never do"
-      ],
-      "correct": [
-        1
-      ],
-      "revealNote": "There is no single right answer; take either side, or both, and support it with examples. The lecture’s frame: folktales reinforce cultural values, legends challenge them, and myths justify them. Perpetuates: hubris punished (Tantalus, Ixion, Sisyphus); xenia rewarded or violated (Philemon and Baucis; the Cyclops). Challenges: Medea’s speech on women’s lot (Medea 230–251); Achilles in Odyssey 11; Ovid’s Heroides."
+      "accepted": [],
+      "modelAnswer": "There is no single right answer; use examples. The lecture’s frame: folktales reinforce cultural values, legends challenge them, and myths justify them. Perpetuates: hubris is punished (Tantalus, Ixion, Sisyphus); xenia is rewarded or violated (Philemon and Baucis, Metamorphoses 8; the Cyclops, Odyssey 9); and the gods’ hierarchy justifies kings’ and heroes’ power. Challenges: Medea’s speech on women’s lot and her revenge expose the costs of Greek marriage and the treatment of women (Medea 230–251); Achilles in Odyssey 11 says he would rather be a slave on earth than king of the dead (11.489–491), which questions heroic glory; and Ovid’s Heroides give voice to abandoned women. Often one text does both.",
+      "revealNote": "Take either side, or both, and support it with at least two examples."
     }
   ]
 }
