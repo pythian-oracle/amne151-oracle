@@ -428,7 +428,7 @@
           html += '<p class="rq-cloud-list" aria-label="Submitted words">' +
             formatCloudWordList(groups.slice(0, 80)) + '</p>';
         } else {
-          html += '<p class="hint">Word cloud — see the screen for submitted words.</p>';
+          html += '<p class="hint">Word cloud — see the screen.</p>';
         }
       }
       if (q.revealNote) {
@@ -460,7 +460,7 @@
     hide($('endedPanel'));
     hidePlayerReview();
     show($('waitPanel'));
-    $('waitText').textContent = msg || 'Waiting for the Sphinx to pose a question…';
+    $('waitText').textContent = msg || 'Waiting for a question…';
     $('waitRoom').textContent = roomCode || '';
     $('waitNick').textContent = myNick || '';
     refreshMyScore();
@@ -492,7 +492,7 @@
     }
     if (QuizNormalize.isHardModeGate && QuizNormalize.isHardModeGate(q)) {
       renderedQ = -1;
-      showWaiting('The oracle is deciding…');
+      showWaiting('Waiting for a decision…');
       return;
     }
     if (prevHard !== hardMode) renderedQ = -1;

@@ -398,7 +398,7 @@
     }
     entries.sort(function (a, b) { return (b.ans.at || 0) - (a.ans.at || 0); });
     if (!entries.length) {
-      container.innerHTML = '<p class="hint">Answers will appear here as students send them…</p>';
+      container.innerHTML = '<p class="hint">Answers appear as students send them.</p>';
       return;
     }
     html = '';
@@ -443,11 +443,11 @@
     if (k !== 'mc' && k !== 'cloud' && !revealed && !liveAnswersOn()) {
       // Write-in answers (short / open) stay hidden until reveal (host turned the live wall off).
       show(bars);
-      bars.innerHTML = '<p class="hint hard-hidden">Students are typing their answers. ' +
+      bars.innerHTML = '<p class="hint hard-hidden">Students are typing. ' +
         'Answers stay hidden until you reveal.</p>';
     } else if (k === 'mc' && currentMeta && currentMeta.hardMode && !revealed) {
       show(bars);
-      bars.innerHTML = '<p class="hint hard-hidden">Hard Mode: students are typing their answers. ' +
+      bars.innerHTML = '<p class="hint hard-hidden">Hard Mode: students are typing. ' +
         'Choices stay hidden until you reveal.</p>';
     } else if (k === 'mc') {
       show(bars);

@@ -211,7 +211,7 @@
       show(answerLong);
       answerLong.value = '';
       answerLong.placeholder = '';
-      $('typeHint').textContent = 'Open-ended — write briefly, then compare with the model answer.';
+      $('typeHint').textContent = 'Open-ended — write briefly, then compare with the model.';
       answerLong.focus();
     } else if (k === 'mc') {
       if (hardMode) {
@@ -221,12 +221,12 @@
         renderHardMc(q);
       } else {
         $('typeHint').textContent = q.multi
-          ? 'Select all that apply, then check.'
-          : 'Choose one option, then check.';
+          ? 'Select all that apply.'
+          : 'Choose one option.';
         renderMc(q);
       }
     } else if (k === 'cloud') {
-      $('typeHint').textContent = 'Enter up to ' + (q.max || 3) + ' short words or phrases.';
+      $('typeHint').textContent = 'Up to ' + (q.max || 3) + ' words or phrases.';
       renderCloudInputs(q);
       var first = cloudBox.querySelector('input');
       if (first) first.focus();
@@ -234,7 +234,7 @@
       show(answer);
       answer.value = '';
       answer.placeholder = '';
-      $('typeHint').textContent = 'Short answer — spelling variants are OK.';
+      $('typeHint').textContent = 'Short answer — spelling variants OK.';
       answer.focus();
     }
   }
