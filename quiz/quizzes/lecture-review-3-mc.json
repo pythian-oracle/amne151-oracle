@@ -13,17 +13,17 @@
       "section": "Ovid",
       "type": "mc",
       "multi": false,
-      "prompt": "Which of these is a work by Ovid?",
+      "prompt": "Which of these works is in Latin?",
       "options": [
-        "Pythian 4",
+        "Homeric Hymn to Demeter",
         "Metamorphoses",
-        "The Library (Apollodorus)",
+        "Odyssey",
         "Theogony"
       ],
       "correct": [
         1
       ],
-      "revealNote": "Ovid’s works include the Metamorphoses, Heroides, Fasti, Amores, Ars Amatoria, Tristia and Epistulae ex Ponto. Our readings were Metamorphoses VIII and Heroides I, III, VII, IX, X and XII."
+      "revealNote": "The Metamorphoses is a Latin poem by Ovid. The Theogony, the Odyssey and the Homeric Hymn to Demeter are Greek."
     },
     {
       "id": "pd1",
