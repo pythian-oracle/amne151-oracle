@@ -609,19 +609,11 @@
     {
       "id": "rg1",
       "section": "Rome",
-      "type": "mc",
-      "multi": false,
+      "type": "open",
       "prompt": "How did the Roman texts differ from the Greek texts we read?",
-      "options": [
-        "Livy and Ovid are written literary works that rework Greek myth and tie it to Rome",
-        "They never mention foundation legends or early Rome",
-        "They never use Latin names for the gods",
-        "They were oral poems without named authors, like Homer"
-      ],
-      "correct": [
-        0
-      ],
-      "revealNote": "The Roman texts we read (Livy and Ovid) are written, literary works by named authors who knew the earlier Greek versions and reworked them. They tie myth to Roman history and identity, including foundation legends such as Romulus and Remus in Livy 1. They use Latin names and, especially in Ovid, often show more interest in emotion, female experience (the Heroides), suffering, nature, wordplay and politics."
+      "accepted": [],
+      "modelAnswer": "The Roman texts we read (Livy and Ovid) are written, literary works by named authors who knew the earlier Greek versions and openly reworked them (interpretatio Romana), whereas Homer was probably an oral poet. They tie myth to Roman history and identity, including foundation legends such as Aeneas, Romulus and Remus in Livy 1. They use Latin names (Jove, Venus) and, especially in Ovid, often show more interest in emotion, female experience (the Heroides), suffering, nature, wordplay and politics.",
+      "revealNote": "These are generalizations: support them with Livy or Ovid."
     },
     {
       "id": "de1",
