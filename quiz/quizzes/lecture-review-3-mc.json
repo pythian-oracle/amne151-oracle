@@ -29,18 +29,34 @@
       "id": "pd1",
       "section": "Poetry",
       "type": "mc",
-      "multi": false,
-      "prompt": "Which of these is a characteristic or poetic device found in ancient poetry?",
+      "multi": true,
+      "prompt": "Which of these are characteristics or poetic devices found in ancient poetry?",
       "options": [
-        "A hecatomb",
-        "A theophany",
-        "Assonance and alliteration",
-        "A psychopomp"
+        "poetic density",
+        "parallel grammar, symmetry",
+        "chiasmus",
+        "iambic pentameter",
+        "rhyming",
+        "juxtaposition",
+        "sonnet form",
+        "Homeric similes",
+        "assonance",
+        "Meter",
+        "alliteration",
+        "enjambment"
       ],
       "correct": [
-        2
+        0,
+        1,
+        2,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11
       ],
-      "revealNote": "Devices and characteristics from lecture include metre, assonance, alliteration, juxtaposition, enjambment, poetic density, parallel grammar and symmetry, chiasmus, and Homeric similes."
+      "revealNote": "Correct: meter; assonance; alliteration; juxtaposition; enjambment; poetic density; parallel grammar, symmetry; chiasmus; Homeric similes. Rhyming, iambic pentameter and sonnet form are not characteristic of ancient poetry."
     },
     {
       "id": "me1",
@@ -137,10 +153,10 @@
       "multi": false,
       "prompt": "What gift was given to Minos by an infatuated girl?",
       "options": [
-        "The purple lock of her father’s hair",
-        "A pomegranate seed",
-        "The Golden Fleece",
-        "Cerberus"
+        "hair",
+        "pomegranate",
+        "fleece",
+        "cattle"
       ],
       "correct": [
         0
