@@ -12,7 +12,7 @@
       "id": "ov1",
       "section": "Ovid",
       "type": "short",
-      "prompt": "Ovid: name one work.",
+      "prompt": "Name at least one work by Ovid.",
       "accepted": [
         "Metamorphoses",
         "Metamorphosis",
@@ -36,6 +36,25 @@
       "accepted": [],
       "modelAnswer": "Any well-explained examples count. Characteristics: composed in metre (dactylic hexameter for epic and the Homeric Hymns; elegiac couplets for Ovid’s Heroides); oral-formulaic style (Parry and Lord), with stock epithets and repeated phrases (“swift-footed Achilles”, “rosy-fingered Dawn”) and type-scenes; an invocation of the Muse(s) at the start (Iliad 1.1, Odyssey 1.1, Theogony 1–115); an elevated style and a wide setting; the Odyssey begins in medias res. Devices: epic similes, catalogues and genealogies (Hesiod), personification, apostrophe, repetition and sound-play, ring composition, and digression (Pindar’s myth within a victory ode). Homeric Hymns typically invoke the god, praise him or her, tell a myth, and close with a farewell.",
       "revealNote": null
+    },
+    {
+      "id": "me1",
+      "section": "Poetry",
+      "type": "short",
+      "prompt": "What is the meter of the Homeric epic?",
+      "accepted": [
+        "dactylic hexameter",
+        "hexameter",
+        "hexametre",
+        "dactyllic hexameter",
+        "dactilic hexameter",
+        "dactylic hexametre",
+        "dactyllic hexametre",
+        "dactylic hexameters",
+        "dactyllic",
+        "dactylic"
+      ],
+      "revealNote": "Six feet, each a dactyl or spondee, used by Homer and Hesiod."
     },
     {
       "id": "hm-gate",
