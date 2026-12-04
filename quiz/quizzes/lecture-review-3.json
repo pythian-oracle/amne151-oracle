@@ -57,23 +57,6 @@
       "revealNote": "Six feet, each a dactyl or spondee, used by Homer and Hesiod."
     },
     {
-      "id": "hm-gate",
-      "section": "Mode",
-      "type": "hardModeGate",
-      "prompt": "Hard Mode?",
-      "choices": [
-        {
-          "id": "mc",
-          "label": "Multiple Choice"
-        },
-        {
-          "id": "type",
-          "label": "Freeform Entry"
-        }
-      ],
-      "revealNote": null
-    },
-    {
       "id": "po1",
       "section": "Poetry",
       "type": "mc",
