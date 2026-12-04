@@ -1,0 +1,602 @@
+{
+  "id": "lecture-review-3-mc",
+  "title": "Final Review (multiple choice)",
+  "course": "UBC AMNE 151",
+  "sections": [
+    "201",
+    "203",
+    "204"
+  ],
+  "questions": [
+    {
+      "id": "ov1",
+      "section": "Ovid",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is a work by Ovid?",
+      "options": [
+        "Pythian 4",
+        "Metamorphoses",
+        "The Library (Apollodorus)",
+        "Theogony"
+      ],
+      "correct": [
+        1
+      ],
+      "revealNote": "Ovid’s works include the Metamorphoses, Heroides, Fasti, Amores, Ars Amatoria, Tristia and Epistulae ex Ponto. Our readings were Metamorphoses VIII and Heroides I, III, VII, IX, X and XII."
+    },
+    {
+      "id": "pd1",
+      "section": "Poetry",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is a characteristic or poetic device found in ancient poetry?",
+      "options": [
+        "A hecatomb",
+        "A theophany",
+        "Assonance and alliteration",
+        "A psychopomp"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "Devices and characteristics from lecture include metre, assonance, alliteration, juxtaposition, enjambment, poetic density, parallel grammar and symmetry, chiasmus, and Homeric similes."
+    },
+    {
+      "id": "me1",
+      "section": "Poetry",
+      "type": "mc",
+      "multi": false,
+      "prompt": "What is the meter used in Homeric epic and also Ovid's Metamorphoses?",
+      "options": [
+        "elegiac couplets",
+        "dactylic hexameter",
+        "iambic trimeter",
+        "dactylic pentameter"
+      ],
+      "correct": [
+        1
+      ],
+      "revealNote": "Six feet, each a dactyl or spondee, used by Homer and Hesiod, and by Ovid in the Metamorphoses. (The Heroides are in elegiac couplets, not hexameter.)"
+    },
+    {
+      "id": "po1",
+      "section": "Poetry",
+      "type": "mc",
+      "multi": true,
+      "prompt": "Which of the following works are poetry, not prose?",
+      "options": [
+        "Hesiod, Theogony",
+        "Apollodorus, Library",
+        "Pindar, Pythian 4",
+        "Diodorus Siculus, Library of History",
+        "Livy, History of Rome (Book 1)",
+        "Plutarch, On Isis and Osiris",
+        "Homeric Hymn 2, To Demeter",
+        "Ovid, Heroides",
+        "Homer, Odyssey"
+      ],
+      "correct": [
+        0,
+        2,
+        6,
+        7,
+        8
+      ],
+      "revealNote": "Poetry: Hesiod’s Theogony and Homer’s Odyssey (hexameter epic), Pindar’s Pythian 4 (a victory ode), the Homeric Hymn to Demeter (hexameter), and Ovid’s Heroides (elegiac couplets). Prose: Apollodorus and Diodorus Siculus (mythographers), Livy (Roman history, with a legendary early Rome) and Plutarch (an essay).",
+      "aliases": {
+        "Hesiod, Theogony": [
+          "Theogony",
+          "Hesiod"
+        ],
+        "Apollodorus, Library": [
+          "Apollodorus",
+          "Library"
+        ],
+        "Pindar, Pythian 4": [
+          "Pythian 4",
+          "Pythian",
+          "Pindar",
+          "Pindar’s Pythian"
+        ],
+        "Diodorus Siculus, Library of History": [
+          "Diodorus",
+          "Diodorus Siculus"
+        ],
+        "Livy, History of Rome (Book 1)": [
+          "Livy",
+          "History of Rome"
+        ],
+        "Plutarch, On Isis and Osiris": [
+          "Plutarch",
+          "Isis and Osiris",
+          "On Isis and Osiris"
+        ],
+        "Homeric Hymn 2, To Demeter": [
+          "Hymn to Demeter",
+          "Homeric Hymn to Demeter",
+          "Homeric Hymn 2",
+          "To Demeter",
+          "Demeter"
+        ],
+        "Ovid, Heroides": [
+          "Heroides",
+          "Ovid",
+          "Heroines"
+        ],
+        "Homer, Odyssey": [
+          "Odyssey",
+          "Homer"
+        ]
+      }
+    },
+    {
+      "id": "mi1",
+      "section": "Ovid",
+      "type": "mc",
+      "multi": false,
+      "prompt": "What gift was given to Minos by an infatuated girl?",
+      "options": [
+        "The purple lock of her father’s hair",
+        "A pomegranate seed",
+        "The Golden Fleece",
+        "Cerberus"
+      ],
+      "correct": [
+        0
+      ],
+      "revealNote": "Scylla, daughter of King Nisus of Megara, cut off her father’s purple lock, on which the city’s safety depended, and brought it to Minos (Ovid, Metamorphoses 8.1–151). This is not the sea-monster Scylla of Odyssey 12."
+    },
+    {
+      "id": "ov2",
+      "section": "Ovid",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Why is Ovid not a solid source of evidence for myth?",
+      "options": [
+        "He composed orally in Greek, so no fixed text survives",
+        "He was a mythographer recording every variant, like Apollodorus",
+        "He wrote only eyewitness history of early Rome, like Livy",
+        "He wrote literature for patrons, and sometimes invented material"
+      ],
+      "correct": [
+        3
+      ],
+      "revealNote": "Ovid wrote works of literature with plots and characters taken from mythology; some invented from whole cloth. He was writing for an audience of wealthy and powerful patrons."
+    },
+    {
+      "id": "ka1",
+      "section": "Underworld",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is a myth narrative involving a katabasis?",
+      "options": [
+        "Daedalus and Icarus",
+        "Heracles bringing up Cerberus",
+        "Hermes stealing Apollo’s cattle",
+        "Philemon and Baucis"
+      ],
+      "correct": [
+        1
+      ],
+      "revealNote": "Accepted examples include Heracles, Orpheus, Perseus, and Odyssey Book 11. Strictly, Odyssey 11 is a nekyia: Odysseus summons the shades at the edge of the world rather than descending into Hades."
+    },
+    {
+      "id": "ka2",
+      "section": "Underworld",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is a recurring feature seen in stories of katabasis?",
+      "options": [
+        "The hero is always crowned king of the dead",
+        "A bridal contest judged by a mortal king",
+        "The dead always return to life for good",
+        "A guide or helper, and a water crossing or guardian"
+      ],
+      "correct": [
+        3
+      ],
+      "revealNote": "Recurring features include a threshold or entrance, a guide or helper, a water crossing or guardian (Styx, Cerberus), offerings or ritual, meeting the dead, knowledge or a prophecy, rules or prohibitions, and a return that is partial, costly or only temporary."
+    },
+    {
+      "id": "bd1",
+      "section": "Myth",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is a myth involving a bird?",
+      "options": [
+        "Tantalus serving Pelops",
+        "Philemon and Baucis",
+        "The cattle of Helios",
+        "Leda and the swan"
+      ],
+      "correct": [
+        3
+      ],
+      "revealNote": "Leda and the swan (Zeus comes to Leda as a swan). Other examples from our readings: Scylla and Nisus become birds (Metamorphoses 8.1–151); Perdix becomes a partridge (8.236–259); Meleager’s sisters become guinea-fowl (8.533–546); the Stymphalian birds (Apollodorus 2.5.6); the eagle of Prometheus (2.5.11); and the iunx in Pindar, Pythian 4.213–219."
+    },
+    {
+      "id": "pa1",
+      "section": "Heroes",
+      "type": "mc",
+      "multi": false,
+      "prompt": "How did Palamedes trick Odysseus?",
+      "options": [
+        "He challenged Odysseus to a contest for Penelope’s hand",
+        "He disguised Odysseus as a beggar at Troy",
+        "He bribed Agamemnon with a forged letter and buried gold",
+        "He put Telemachus in danger so Odysseus dropped the pretence of madness"
+      ],
+      "correct": [
+        3
+      ],
+      "revealNote": "Odysseus pretended to be mad to avoid the war. Palamedes tested him: in one lecture version he threatened the baby Telemachus with a sword; in the other he laid the infant in front of Odysseus’s plough. Odysseus gave up the act. The forged letter and buried gold are Odysseus’s later revenge, not Palamedes’s trick."
+    },
+    {
+      "id": "od1",
+      "section": "Odyssey",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Is Odysseus a hero or an anti-hero? What would you include in the discussion?",
+      "options": [
+        "List his epithets only, with no reference to any scene",
+        "Discuss only Roman foundation legends, not Homer",
+        "Use only later books of the Odyssey, not the assigned ones",
+        "Define hero and anti-hero, and tie each point to a scene"
+      ],
+      "correct": [
+        3
+      ],
+      "revealNote": "There is no single right answer. A strong discussion defines its terms and argues from specific scenes (hero: metis, nostos, Iliad 10, Odyssey 9–12; anti-hero: feigned madness, Palamedes, Ismarus, Dolon, naming himself to the Cyclops, the loss of his companions)."
+    },
+    {
+      "id": "iu1",
+      "section": "Magic",
+      "type": "mc",
+      "multi": false,
+      "prompt": "The iunx is a ____ associated with ____.",
+      "options": [
+        "purple lock; Scylla",
+        "magical charm; Medea",
+        "hecatomb; Apollo",
+        "psychopomp; Hermes"
+      ],
+      "correct": [
+        1
+      ],
+      "revealNote": "A wryneck (iunx) used as an erotic love-charm. In Pindar, Pythian 4.213–219, Aphrodite gives it so that Jason may win Medea. It is an example of the lecture’s law of similarity."
+    },
+    {
+      "id": "sp1",
+      "section": "Geography",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Can you get from Sparta to Delphi without a boat?",
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "correct": [
+        0
+      ],
+      "revealNote": "Yes. Sparta is in the Peloponnese, which is joined to central Greece by the Isthmus of Corinth. You go north through Laconia, Arcadia or the Argolid to the Isthmus, cross it by Corinth, then continue through Megara and Boeotia (past Thebes) into Phocis, and so up to Delphi. Travellers could also shorten the trip by crossing the Gulf of Corinth by boat, but it was never required. The road from Delphi towards Thebes, with its meeting of three roads, is the one where Oedipus kills Laius.",
+      "aliases": {
+        "Yes": [
+          "yes",
+          "yeah",
+          "yep"
+        ],
+        "No": [
+          "no",
+          "nope"
+        ]
+      }
+    },
+    {
+      "id": "ps1",
+      "section": "Underworld",
+      "type": "mc",
+      "multi": false,
+      "prompt": "What is a psychopomp?",
+      "options": [
+        "A monster that guards Hades",
+        "A poet who invokes the Muses",
+        "A mythographer who collects variants",
+        "A guide of souls to the underworld"
+      ],
+      "correct": [
+        3
+      ],
+      "revealNote": "A psychopomp (psyche, ’soul’, plus pompos, ’escort’) conducts the dead to the underworld. In our readings the chief example is Hermes (Homeric Hymn to Demeter, from line 335; Hymn to Hermes, near line 570)."
+    },
+    {
+      "id": "op1",
+      "section": "Myth",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is an instance of “opposite-land” in myth?",
+      "options": [
+        "Delphi, the oracle of Apollo",
+        "Ithaca, Odysseus’s home",
+        "The land of the Cyclopes in Odyssey 9",
+        "Sparta, in the Peloponnese"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "The Cyclopes have no assemblies, laws or farming, a reversal of Greek civilization (Odyssey 9.105–115). Other examples: Egypt in Plutarch’s On Isis and Osiris, and Colchis in Euripides’ Medea."
+    },
+    {
+      "id": "an1",
+      "section": "Myth",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is a way animals are used in myth?",
+      "options": [
+        "As the usual narrators of epic, in place of the Muses",
+        "As the only gods the Romans worshipped",
+        "As sacrificial victims, or as herds that cause conflict",
+        "As replacements for writing in early Rome"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "Uses in our readings include monsters to slay, sacrificial victims (the hecatomb in Iliad 1; sheep in Odyssey 11), disguises or transformations, guardians, hybrids, herds as wealth and sources of conflict (Geryon, Apollo, Helios), and omens or attributes."
+    },
+    {
+      "id": "ka3",
+      "section": "Underworld",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these figures went to the underworld and were able to leave, at least partway?",
+      "options": [
+        "Pirithous, left behind when Heracles rescued Theseus",
+        "Achilles’ shade, whom Odysseus meets in Odyssey 11",
+        "Persephone, Heracles, or Orpheus",
+        "Tantalus, who remains among the punished"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "Figures who leave, at least partway: Orpheus (loses Eurydice when he looks back); Persephone (two parts of the year above, one below; Homeric Hymn 2); Heracles (brings up Cerberus and Theseus but not Pirithous; Apollodorus 2.5.12); Odysseus (Odyssey 11); and Sisyphus (Johnston, “The Deaths of Sisyphus”). Strictly, Odyssey 11 is a nekyia."
+    },
+    {
+      "id": "mu1",
+      "section": "Hesiod",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Who is the mother of the Muses? Why is she important?",
+      "options": [
+        "Mnemosyne (Memory); poets and initiates depend on memory",
+        "Demeter, because she taught the Mysteries at Eleusis",
+        "Calliope, because she is the eldest Muse",
+        "Leto, because she is the mother of Apollo and Artemis"
+      ],
+      "correct": [
+        0
+      ],
+      "revealNote": "Mnemosyne (“Memory”) bore the nine Muses to Zeus (Hesiod, Theogony 53–55, 915–917). Poets depended on memory and the Muses. In the Hymn to Hermes, Hermes honours her first in his song. On the Orphic gold tablets, the initiate drinks from the lake of Mnemosyne rather than from Lethe (Lecture 12)."
+    },
+    {
+      "id": "ar1",
+      "section": "Hymns",
+      "type": "mc",
+      "multi": false,
+      "prompt": "What or who is Argeiphontes?",
+      "options": [
+        "Perseus",
+        "Argus",
+        "Hermes (the slayer of Argus)",
+        "Apollo"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "Argeiphontes is an epithet of Hermes, traditionally “slayer of Argus.” Evelyn-White’s translations of the assigned Homeric Hymns give “Slayer of Argus” (for example Hymn 2.335 and Hymn 4)."
+    },
+    {
+      "id": "he1",
+      "section": "Iliad",
+      "type": "mc",
+      "multi": false,
+      "prompt": "What’s a hecatomb?",
+      "options": [
+        "A Roman voting unit of a hundred citizens",
+        "A tomb built for a hundred heroes",
+        "A large public sacrifice, literally of a hundred oxen",
+        "A hymn of a hundred lines to Apollo"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "A hecatomb is a large public sacrifice, literally of a hundred (hekaton) oxen (bous), though in Homer the number is not always exact. In Iliad 1, Odysseus returns Chryseis and offers a hecatomb to Apollo to end the plague (1.430–474)."
+    },
+    {
+      "id": "ei1",
+      "section": "Hymns",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Who is the goddess of “sore travail”?",
+      "options": [
+        "Hera",
+        "Leto",
+        "Eileithyia",
+        "Mnemosyne"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "Eileithyia, goddess of childbirth. In the Homeric Hymn to Delian Apollo, Leto cannot give birth until Eileithyia, “goddess of sore travail”, arrives on Delos (3.97 and 3.115); Hera had kept her away. The Romans identified her with Lucina."
+    },
+    {
+      "id": "th1",
+      "section": "Hymns",
+      "type": "mc",
+      "multi": false,
+      "prompt": "What is a theophany?",
+      "options": [
+        "A sacrifice of a hundred oxen",
+        "A prose collection of myths",
+        "The appearance of a god to mortals",
+        "A hero’s descent into the underworld"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "A theophany (theos, “god”, plus phainein, “to appear”) is the appearance of a god to mortals. Examples: Demeter at Eleusis (Homeric Hymn 2.275–280); Dionysus on the pirates’ ship (Hymn 7); Athena appearing to Achilles (Iliad 1.194–222)."
+    },
+    {
+      "id": "an2",
+      "section": "Myth",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is a story of anthropophagy (cannibalism)?",
+      "options": [
+        "Tantalus serving Pelops, or the Cyclops eating Odysseus’ men",
+        "Daedalus and Icarus",
+        "Philemon and Baucis entertaining the gods",
+        "Hermes stealing Apollo’s cattle"
+      ],
+      "correct": [
+        0
+      ],
+      "revealNote": "Examples: Tantalus serves Pelops to the gods (Johnston, “Tantalus Tests the Gods”); Polyphemus devours Odysseus’ men (Odyssey 9.287–298); the Laestrygonians (Odyssey 10.116); the man-eating mares of Diomedes (Apollodorus 2.5.8). Cronus swallowing his children (Theogony 459–491) is related, but the victims are gods."
+    },
+    {
+      "id": "wa1",
+      "section": "Myth",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these is a way bodies of water are meaningful in myth?",
+      "options": [
+        "They are the only places Roman-only deities may be worshipped",
+        "Homer uses them only as decoration, never as settings",
+        "Heroes never cross them",
+        "They mark boundaries and transitions, such as underworld rivers"
+      ],
+      "correct": [
+        3
+      ],
+      "revealNote": "Water marks boundaries and transitions: underworld rivers (Styx, Acheron, Cocytus, Pyriphlegethon, Odyssey 10.513–515), the lake of Memory on the gold tablets, and Okeanos (Odyssey 11.13). The sea tests heroes (Poseidon’s anger, Odyssey 9.528; Jason, Pindar, Pythian 4). River gods appear in Metamorphoses 8. Water also purifies (Heracles and the Augean stables, Apollodorus 2.5.5)."
+    },
+    {
+      "id": "ri1",
+      "section": "Underworld",
+      "type": "mc",
+      "multi": false,
+      "prompt": "The gods swear oaths by the River ____ which is in the ____.",
+      "options": [
+        "Isthmus; Peloponnese",
+        "Nile; Egypt",
+        "Styx; underworld",
+        "Acheloüs; Calydon"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "The Styx, in the underworld. Hesiod, Theogony 775–806, describes the Styx as the river by which the gods swear."
+    },
+    {
+      "id": "ca1",
+      "section": "Heroes",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these are two stories of stolen cattle in our readings?",
+      "options": [
+        "Demeter and Persephone; Philemon and Baucis",
+        "Scylla and Nisus; Daedalus and Icarus",
+        "Hermes steals Apollo’s cattle; Heracles drives off Geryon’s",
+        "Tantalus and Pelops; Leda and the swan"
+      ],
+      "correct": [
+        2
+      ],
+      "revealNote": "Hermes steals Apollo’s cattle (Homeric Hymn 4); Heracles drives off Geryon’s cattle (Apollodorus 2.5.10), and in Livy 1.7 Cacus steals some of them. Odysseus’ crew kill the cattle of Helios (Odyssey 12); strictly those are killed rather than stolen."
+    },
+    {
+      "id": "my1",
+      "section": "Myth",
+      "type": "mc",
+      "multi": false,
+      "prompt": "What is a mythographer? Name one.",
+      "options": [
+        "A writer who collects and organizes myths in prose, such as Apollodorus",
+        "Homer, who composed epic orally",
+        "Euripides, who wrote tragedies",
+        "Livy, who wrote a history of Rome"
+      ],
+      "correct": [
+        0
+      ],
+      "revealNote": "A mythographer collects, summarizes and systematizes myths, usually in prose, unlike a poet, tragedian or historian. Examples from our readings: Apollodorus (the Library) and Diodorus Siculus (Library of History, Book 4)."
+    },
+    {
+      "id": "ro1",
+      "section": "Rome",
+      "type": "mc",
+      "multi": false,
+      "prompt": "Which of these are two Roman-only deities?",
+      "options": [
+        "Zeus and Hera",
+        "Janus and Flora",
+        "Apollo and Artemis",
+        "Demeter and Persephone"
+      ],
+      "correct": [
+        1
+      ],
+      "revealNote": "From the lecture’s list: Flora, Janus, Pomona, Quirinus, and the Lares."
+    },
+    {
+      "id": "rg1",
+      "section": "Rome",
+      "type": "mc",
+      "multi": false,
+      "prompt": "How did the Roman texts differ from the Greek texts we read?",
+      "options": [
+        "Livy and Ovid are written literary works that rework Greek myth and tie it to Rome",
+        "They never mention foundation legends or early Rome",
+        "They never use Latin names for the gods",
+        "They were oral poems without named authors, like Homer"
+      ],
+      "correct": [
+        0
+      ],
+      "revealNote": "The Roman texts we read (Livy and Ovid) are written, literary works by named authors who knew the earlier Greek versions and reworked them. They tie myth to Roman history and identity, including foundation legends such as Romulus and Remus in Livy 1. They use Latin names and, especially in Ovid, often show more interest in emotion, female experience (the Heroides), suffering, nature, wordplay and politics."
+    },
+    {
+      "id": "de1",
+      "section": "Death",
+      "type": "mc",
+      "multi": false,
+      "prompt": "How might myth have helped ancient Greeks and Romans face death and disasters like famine, plague, and war?",
+      "options": [
+        "It taught that the gods never cause plague or famine",
+        "It can explain misfortune and offer hope through initiation, as in the Hymn to Demeter and the gold tablets",
+        "It forbade memory (kleos) and hero cult",
+        "It claimed that death could not be faced through ritual"
+      ],
+      "correct": [
+        1
+      ],
+      "revealNote": "Myth can explain why death and misfortune exist (Persephone and the seasons; Demeter’s famine, Homeric Hymn 2). It offers hope through initiation (Hymn 2.480–482; Orphic gold tablets). It gives meaning through kleos and hero cult, frames suffering as the gods’ anger answerable by ritual (Iliad 1), shows transformation (Metamorphoses 8), and lets audiences face loss communally (Medea; Odyssey 11)."
+    },
+    {
+      "id": "so1",
+      "section": "Myth",
+      "type": "mc",
+      "multi": false,
+      "prompt": "In the texts we read, do you think myth perpetuates or challenges social values?",
+      "options": [
+        "The lecture says myth only entertains, and never touches values",
+        "Either or both, if you support it with examples",
+        "Myth never challenges social values in any text we read",
+        "Only Roman texts challenge values; Greek texts never do"
+      ],
+      "correct": [
+        1
+      ],
+      "revealNote": "There is no single right answer; take either side, or both, and support it with examples. The lecture’s frame: folktales reinforce cultural values, legends challenge them, and myths justify them. Perpetuates: hubris punished (Tantalus, Ixion, Sisyphus); xenia rewarded or violated (Philemon and Baucis; the Cyclops). Challenges: Medea’s speech on women’s lot (Medea 230–251); Achilles in Odyssey 11; Ovid’s Heroides."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   'use strict';
 
   var params = new URLSearchParams(location.search);
-  var quizId = params.get('quiz') || 'lecture-review-1';
+  var quizId = params.get('quiz') || 'lecture-review-3';
   var quiz = null;
   var idx = 0;
   var score = 0;
@@ -466,6 +466,17 @@
     if ($('selfReviewList')) $('selfReviewList').innerHTML = '';
     renderQuestion();
   }
+
+  (function syncQuizSelect() {
+    var sel = $('quizSelect');
+    if (!sel) return;
+    sel.value = quizId;
+    sel.addEventListener('change', function () {
+      if (sel.value && sel.value !== quizId) {
+        location.search = '?quiz=' + encodeURIComponent(sel.value);
+      }
+    });
+  })();
 
   $('startBtn').addEventListener('click', start);
   $('checkBtn').addEventListener('click', check);
