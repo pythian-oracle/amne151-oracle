@@ -41,7 +41,7 @@
       "id": "me1",
       "section": "Poetry",
       "type": "short",
-      "prompt": "What is the meter of the Homeric epic?",
+      "prompt": "What is the meter used in Homeric epic and also Ovid's Metamorphoses?",
       "accepted": [
         "dactylic hexameter",
         "hexameter",
