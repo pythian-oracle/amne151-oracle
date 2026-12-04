@@ -160,7 +160,7 @@
         "father’s hair",
         "hair"
       ],
-      "revealNote": "Scylla, daughter of King Nisus of Megara, fell in love with Minos while he besieged the city. She cut off her father’s purple lock of hair, on which the safety of his kingdom depended, and brought it to Minos as her gift (Ovid, Metamorphoses 8.1–151). Minos was horrified and rejected her, and in Ovid she and her father are turned into birds. In Apollodorus (Library 3.15.8) she pulls out the hair, which is fatal to Nisus, and Minos drowns her. This is not the sea-monster Scylla of Odyssey 12."
+      "revealNote": "Scylla, daughter of King Nisus of Megara, fell in love with Minos while he besieged the city. She cut off her father’s purple lock of hair, on which the safety of his kingdom depended, and brought it to Minos as her gift (Ovid, Metamorphoses 8.1–151). Minos was horrified and rejected her, and in Ovid she and her father are turned into birds. This is not the sea-monster Scylla of Odyssey 12."
     },
     {
       "id": "ov2",
@@ -182,27 +182,19 @@
         "Odyssey 11",
         "Odyssey XI",
         "Nekyia",
-        "Aeneid",
-        "Aeneid 6",
-        "Aeneid VI",
-        "Orphic gold tablets",
-        "gold tablets",
-        "Orphic tablets",
-        "Frogs",
-        "Myth of Er",
-        "Descent of Inanna",
-        "Inanna’s descent",
         "Odyssey (Book 11)",
         "Odyssey Book 11",
         "Book 11",
         "Book XI",
+        "Orphic gold tablets",
+        "gold tablets",
+        "Orphic tablets",
         "Orpheus",
         "Orpheus and Eurydice",
         "Heracles",
         "Hercules",
         "Herakles",
-        "Perseus",
-        "Aeneas"
+        "Perseus"
       ],
       "revealNote": "Odyssey (Book 11), Orpheus, Heracles, Perseus, etc. Strictly, Odyssey 11 is a nekyia: Odysseus summons the shades at the edge of the world rather than descending into Hades."
     },
@@ -212,7 +204,7 @@
       "type": "open",
       "prompt": "What are some recurring features seen in stories of katabasis?",
       "accepted": [],
-      "modelAnswer": "Any several of these, with examples: (1) an entrance at a threshold, such as a cave, a mouth of descent, or the edge of the world (Odyssey 10.508–515 and 11.13–22; Heracles at the mouth of the descent, Apollodorus 2.5.12); (2) a guide or helper (Circe’s instructions to Odysseus; Hermes; the Sibyl in Aeneid 6); (3) a water crossing or a guardian (Acheron, Styx, Cerberus); (4) offerings or ritual, such as the blood of sheep that lets the dead speak (Odyssey 11.23–50); (5) meeting the dead: kin, heroes and the punished (Elpenor, Anticleia, Achilles, Tantalus, Sisyphus, Odyssey 11); (6) knowledge or a prophecy gained (Tiresias); (7) rules and prohibitions, such as not looking back (Orpheus) or not eating (Persephone and the pomegranate seed, Homeric Hymn 2.370–374); (8) a return that is partial, costly or only temporary.",
+      "modelAnswer": "Any several of these, with examples: (1) an entrance at a threshold, such as a cave, a mouth of descent, or the edge of the world (Odyssey 10.508–515 and 11.13–22; Heracles at the mouth of the descent, Apollodorus 2.5.12); (2) a guide or helper (Circe’s instructions to Odysseus; Hermes in the Homeric Hymn to Demeter); (3) a water crossing or a guardian (Acheron, Styx, Cerberus); (4) offerings or ritual, such as the blood of sheep that lets the dead speak (Odyssey 11.23–50); (5) meeting the dead: kin, heroes and the punished (Elpenor, Anticleia, Achilles, Tantalus, Sisyphus, Odyssey 11); (6) knowledge or a prophecy gained (Tiresias); (7) rules and prohibitions, such as not looking back (Orpheus) or not eating (Persephone and the pomegranate seed, Homeric Hymn 2.370–374); (8) a return that is partial, costly or only temporary.",
       "revealNote": null
     },
     {
@@ -221,7 +213,7 @@
       "type": "open",
       "prompt": "Name a myth involving a bird.",
       "accepted": [],
-      "modelAnswer": "Many answers work if you say what the bird does in the story. Examples from our readings: Scylla and Nisus, where father and daughter become birds (Ovid, Metamorphoses 8.1–151); Perdix, the inventor pushed off a tower by Daedalus and turned into a partridge (Metamorphoses 8.236–259); Meleager’s sisters, turned into guinea-fowl as they mourn him (8.533–546); Heracles and the Stymphalian birds, which he scares from their wood with bronze castanets from Athena (Apollodorus 2.5.6); the eagle that eats Prometheus’ liver until Heracles shoots it (Apollodorus 2.5.11); and the iunx (wryneck) that Aphrodite gives Jason to bewitch Medea (Pindar, Pythian 4.213–219).",
+      "modelAnswer": "Many answers work if you say what the bird does in the story. Examples: Leda and the swan (Zeus comes to Leda as a swan); from our readings, Scylla and Nisus, where father and daughter become birds (Ovid, Metamorphoses 8.1–151); Perdix, the inventor pushed off a tower by Daedalus and turned into a partridge (Metamorphoses 8.236–259); Meleager’s sisters, turned into guinea-fowl as they mourn him (8.533–546); Heracles and the Stymphalian birds, which he scares from their wood with bronze castanets from Athena (Apollodorus 2.5.6); the eagle that eats Prometheus’ liver until Heracles shoots it (Apollodorus 2.5.11); and the iunx (wryneck) that Aphrodite gives Jason to bewitch Medea (Pindar, Pythian 4.213–219).",
       "revealNote": null
     },
     {
@@ -230,7 +222,7 @@
       "type": "open",
       "prompt": "How did Palamedes trick Odysseus?",
       "accepted": [],
-      "modelAnswer": "Odysseus did not want to join the expedition to Troy, so he pretended to be mad. Palamedes, son of Nauplius, tested him, and both versions were covered in lecture. In one, he snatched the baby Telemachus from Penelope’s arms and drew his sword as if to kill him (Apollodorus, Epitome 3.7). Odysseus, afraid for his child, gave up the act and confessed that his madness was pretended, and so he had to go to war. In the other, Odysseus is ploughing with a mismatched team and Palamedes lays the infant Telemachus in front of the plough; Odysseus swerves aside and betrays his sanity. Odysseus later took revenge by framing Palamedes with a forged letter and buried gold, so that the army stoned him as a traitor (Epitome 3.8; Hyginus, Fabulae 105).",
+      "modelAnswer": "Odysseus did not want to join the expedition to Troy, so he pretended to be mad. Palamedes, son of Nauplius, tested him, and both versions were covered in lecture. In one, he snatched the baby Telemachus from Penelope’s arms and drew his sword as if to kill him. Odysseus, afraid for his child, gave up the act and confessed that his madness was pretended, and so he had to go to war. In the other, Odysseus is ploughing with a mismatched team and Palamedes lays the infant Telemachus in front of the plough; Odysseus swerves aside and betrays his sanity. Odysseus later took revenge by framing Palamedes with a forged letter and buried gold, so that the army stoned him as a traitor.",
       "revealNote": null
     },
     {
@@ -239,26 +231,43 @@
       "type": "open",
       "prompt": "Is Odysseus a hero or an anti-hero? What would you include in the discussion?",
       "accepted": [],
-      "modelAnswer": "There is no single right answer; a strong response defines its terms and argues from specific scenes. Hero: endurance and cleverness (metis); his nostos against the odds; his longing for home and family; his kleos; a courageous night raid with Diomedes (Iliad 10); and his skill in blinding Polyphemus and surviving the Sirens, Scylla and Charybdis (Odyssey 9–12). Anti-hero: lies and disguises, and his feigned madness to avoid the war; framing Palamedes (Epitome 3.8); the plunder of Ismarus (Odyssey 9.39–61); killing sleeping men and the spy Dolon (Iliad 10); revealing his name to the Cyclops, which brings Poseidon’s anger (Odyssey 9.502–505, 9.528); and the loss of all his companions. Also compare other epic heroes and the translations’ words for him (Emily Wilson: “a complicated man”).",
+      "modelAnswer": "There is no single right answer; a strong response defines its terms and argues from specific scenes. Hero: endurance and cleverness (metis); his nostos against the odds; his longing for home and family; his kleos; a courageous night raid with Diomedes (Iliad 10); and his skill in blinding Polyphemus and surviving the Sirens, Scylla and Charybdis (Odyssey 9–12). Anti-hero: lies and disguises, and his feigned madness to avoid the war; framing Palamedes (covered in lecture); the plunder of Ismarus (Odyssey 9.39–61); killing sleeping men and the spy Dolon (Iliad 10); revealing his name to the Cyclops, which brings Poseidon’s anger (Odyssey 9.502–505, 9.528); and the loss of all his companions. Also compare other epic heroes and the translations’ words for him (Emily Wilson, a translation the syllabus recommends, has “a complicated man”).",
       "revealNote": "Define hero and anti-hero first, and tie each point to a scene."
     },
     {
       "id": "iu1",
       "section": "Magic",
       "type": "open",
-      "prompt": "What was the iunx?",
+      "prompt": "The iunx is a ____ associated with ____.",
       "accepted": [],
-      "modelAnswer": "A wryneck (iunx), a small bird that twists its neck, fastened spread-eagled to a four-spoked wheel and used as an erotic love-charm to compel desire in the person wanted. In Pindar, Pythian 4.213–219, Aphrodite brings it down from Olympus “for the first time to men” and teaches Jason prayers and charms, so that Medea loses respect for her parents and longing for Greece drives her with “the whip of Persuasion”. It is an example of the lecture’s law of similarity (the bird’s torment stands for the lover’s). Later, in Theocritus, Idyll 2, the word names a birdless spinning charm.",
+      "modelAnswer": "A wryneck (iunx), a small bird that twists its neck, fastened spread-eagled to a four-spoked wheel and used as an erotic love-charm to compel desire in the person wanted. In Pindar, Pythian 4.213–219, Aphrodite brings it down from Olympus “for the first time to men” and teaches Jason prayers and charms, so that Medea loses respect for her parents and longing for Greece drives her with “the whip of Persuasion”. It is an example of the lecture’s law of similarity (the bird’s torment stands for the lover’s).",
       "revealNote": null
     },
     {
       "id": "sp1",
       "section": "Geography",
-      "type": "open",
+      "type": "mc",
+      "multi": false,
       "prompt": "Can you get from Sparta to Delphi without a boat?",
-      "accepted": [],
-      "modelAnswer": "Yes. Sparta is in the Peloponnese, which is joined to central Greece by the Isthmus of Corinth. You go north through Laconia, Arcadia or the Argolid to the Isthmus, cross it by Corinth, then continue through Megara and Boeotia (past Thebes) into Phocis, and so up to Delphi. Travellers could also shorten the trip by crossing the Gulf of Corinth by boat, but it was never required. The road from Delphi towards Thebes, with its meeting of three roads, is the one where Oedipus kills Laius.",
-      "revealNote": "Geography answer from standard knowledge, not a particular reading."
+      "options": [
+        "Yes",
+        "No"
+      ],
+      "correct": [
+        0
+      ],
+      "revealNote": "Yes. Sparta is in the Peloponnese, which is joined to central Greece by the Isthmus of Corinth. You go north through Laconia, Arcadia or the Argolid to the Isthmus, cross it by Corinth, then continue through Megara and Boeotia (past Thebes) into Phocis, and so up to Delphi. Travellers could also shorten the trip by crossing the Gulf of Corinth by boat, but it was never required. The road from Delphi towards Thebes, with its meeting of three roads, is the one where Oedipus kills Laius.",
+      "aliases": {
+        "Yes": [
+          "yes",
+          "yeah",
+          "yep"
+        ],
+        "No": [
+          "no",
+          "nope"
+        ]
+      }
     },
     {
       "id": "ps1",
@@ -266,7 +275,7 @@
       "type": "open",
       "prompt": "What is a psychopomp?",
       "accepted": [],
-      "modelAnswer": "A guide of souls (Greek psyche, “soul”, plus pompos, “escort”): a figure who conducts the dead to the underworld. The chief psychopomp is Hermes: in Odyssey 24.1–14 he summons the ghosts of the suitors with his golden wand; in the Homeric Hymn to Demeter he is sent to Hades to fetch Persephone (Hymn 2, from line 335); and in the Hymn to Hermes Apollo makes him the appointed messenger to Hades (Hymn 4, near line 570). Charon, who ferries the dead, and the Sibyl, who guides Aeneas (Aeneid 6), play related roles.",
+      "modelAnswer": "A guide of souls (Greek psyche, “soul”, plus pompos, “escort”): a figure who conducts the dead to the underworld. The chief psychopomp in our readings is Hermes: in the Homeric Hymn to Demeter he is sent to Hades to fetch Persephone (Hymn 2, from line 335); and in the Hymn to Hermes Apollo makes him the appointed messenger to Hades (Hymn 4, near line 570).",
       "revealNote": null
     },
     {
@@ -282,9 +291,9 @@
       "id": "an1",
       "section": "Myth",
       "type": "open",
-      "prompt": "Ways that animals are used in myth (monster to slay, etc.).",
+      "prompt": "In what ways are animals used in myth?",
       "accepted": [],
-      "modelAnswer": "Any several, with examples: monsters to slay (the Nemean lion, Hydra, Stymphalian birds and Cerberus, Apollodorus 2.5; the Minotaur); sacrificial victims (the hecatomb to Apollo in Iliad 1; the black sheep offered to the dead, Odyssey 11); animals as disguises or transformations (Zeus as a bull, swan or eagle; Io as a cow, Apollodorus 2.1.3; Scylla and Nisus as birds, Ovid, Metamorphoses 8); loyal helpers and companions (Argos the dog, Odyssey 17); guardians (Cerberus; Argus and the cow); hybrids (centaurs, the Minotaur, Sphinx); herds as wealth and as sources of conflict (Geryon’s and Apollo’s cattle; Helios’ cattle, Odyssey 12); and omens and attributes, such as birds as signs or Athena’s owl.",
+      "modelAnswer": "Any several, with examples: monsters to slay (the Nemean lion, Hydra, Stymphalian birds and Cerberus, Apollodorus 2.5; the Minotaur); sacrificial victims (the hecatomb to Apollo in Iliad 1; the black sheep offered to the dead, Odyssey 11); animals as disguises or transformations (Zeus as a swan in the story of Leda; Scylla and Nisus as birds, Ovid, Metamorphoses 8); guardians (Cerberus); hybrids (centaurs, the Minotaur, Sphinx); herds as wealth and as sources of conflict (Geryon’s and Apollo’s cattle; Helios’ cattle, Odyssey 12); and omens and attributes, such as birds as signs or Athena’s owl.",
       "revealNote": null
     },
     {
@@ -293,7 +302,7 @@
       "type": "open",
       "prompt": "Name figures who went to the underworld and were able to leave, at least partway.",
       "accepted": [],
-      "modelAnswer": "Orpheus, who gets Eurydice almost all the way back but loses her when he looks round (Apollodorus 1.3.2); Persephone, who may return for two parts of the year but must go back for a third because of the pomegranate seed (Homeric Hymn 2.370–374, 460–465); Heracles, who brings up Cerberus and Theseus but not Pirithous (Apollodorus 2.5.12; Epitome 1.24); Odysseus, who consults the dead and returns (Odyssey 11); Alcestis, sent back up by Persephone, or brought back by Heracles (Apollodorus 1.9.15); Sisyphus, the king of Corinth who tricked his way back from the underworld; and Aeneas (Aeneid 6).",
+      "modelAnswer": "Orpheus, who gets Eurydice almost all the way back but loses her when he looks round; Persephone, who may return for two parts of the year but must go back for a third because of the pomegranate seed (Homeric Hymn 2.370–374, 460–465); Heracles, who brings up Cerberus and Theseus but not Pirithous (Apollodorus 2.5.12); Odysseus, who consults the dead and returns (Odyssey 11); and Sisyphus, the king of Corinth who tricked his way back from the underworld (Johnston, “The Deaths of Sisyphus”).",
       "revealNote": null
     },
     {
@@ -302,7 +311,7 @@
       "type": "open",
       "prompt": "Who is the mother of the Muses? Why is she important?",
       "accepted": [],
-      "modelAnswer": "Mnemosyne (“Memory”), who bore the nine Muses to Zeus in Pieria (Hesiod, Theogony 53–55, 915–917). She matters because poets depended on memory and the Muses for what they knew about the past and the gods: in Iliad 2.484–493 the poet asks the Muses because they were present and know everything, while humans hear only report (kleos). In the Hymn to Hermes (Hymn 4, around line 430), Hermes honours Mnemosyne first among the gods in his song. On the Orphic gold tablets, the initiate drinks from the lake of Mnemosyne rather than from Lethe (Lecture 12), so memory also matters after death.",
+      "modelAnswer": "Mnemosyne (“Memory”), who bore the nine Muses to Zeus in Pieria (Hesiod, Theogony 53–55, 915–917). She matters because poets depended on memory and the Muses for what they knew about the past and the gods. In the Hymn to Hermes (Hymn 4, around line 430), Hermes honours Mnemosyne first among the gods in his song. On the Orphic gold tablets, the initiate drinks from the lake of Mnemosyne rather than from Lethe (Lecture 12), so memory also matters after death.",
       "revealNote": null
     },
     {
@@ -314,7 +323,7 @@
         "Hermes",
         "Mercury"
       ],
-      "revealNote": "Argeiphontes is an epithet of Hermes, traditionally understood as “slayer of Argus”: Hera set the hundred-eyed Argus to guard Io, who had been turned into a cow, and Hermes killed him with a cast stone (Apollodorus 2.1.3, where Hermes is called Argiphontes). Evelyn-White’s translations of the Homeric Hymns give “Slayer of Argus” (for example Hymn 2.335 and Hymn 4). Modern scholars debate the etymology."
+      "revealNote": "Argeiphontes is an epithet of Hermes, traditionally understood as “slayer of Argus.” Evelyn-White’s translations of the assigned Homeric Hymns give “Slayer of Argus” (for example Hymn 2.335 and Hymn 4)."
     },
     {
       "id": "he1",
@@ -356,7 +365,7 @@
       "type": "open",
       "prompt": "What is a theophany?",
       "accepted": [],
-      "modelAnswer": "A theophany (theos, “god”, plus phainein, “to appear”) is the appearance of a god to mortals, often with a visible sign of divinity. Examples: Demeter at Eleusis, who is interrupted by Metaneira while burning away the mortality of the baby Demophon, then throws off old age and reveals her stature, beauty, fragrance and light (Homeric Hymn 2.275–280); Aphrodite to Anchises (Homeric Hymn 5); Dionysus on the pirates’ ship (Homeric Hymn 7); and Athena, who appears to Achilles alone and holds him back by the hair (Iliad 1.194–222).",
+      "modelAnswer": "A theophany (theos, “god”, plus phainein, “to appear”) is the appearance of a god to mortals, often with a visible sign of divinity. Examples: Demeter at Eleusis, who is interrupted by Metaneira while burning away the mortality of the baby Demophon, then throws off old age and reveals her stature, beauty, fragrance and light (Homeric Hymn 2.275–280); Dionysus on the pirates’ ship (Homeric Hymn 7); and Athena, who appears to Achilles alone and holds him back by the hair (Iliad 1.194–222).",
       "revealNote": null
     },
     {
@@ -367,66 +376,47 @@
       "accepted": [
         "Tantalus",
         "Pelops",
-        "Thyestes",
-        "Atreus",
         "Polyphemus",
         "Cyclops",
         "Laestrygonians",
-        "Lycaon",
-        "Tereus",
-        "Procne",
-        "Philomela",
-        "Itys",
         "Mares of Diomedes",
         "Diomedes",
         "man-eating mares",
-        "Harpagus",
-        "Astyages"
+        "Cronus",
+        "Kronos"
       ],
-      "revealNote": "Examples: Tantalus serves his son Pelops to the gods (Johnston, “Tantalus Tests the Gods”; hence Pelops’ ivory shoulder); Atreus serves Thyestes his own sons (Apollodorus, Epitome 2.13); the Cyclops Polyphemus devours Odysseus’ men (Odyssey 9.287–298); the Laestrygonians (Odyssey 10.116); the man-eating mares of Diomedes (Apollodorus 2.5.8); Lycaon serves a child to Zeus (Apollodorus 3.8.1); and Procne feeds Itys to Tereus (Ovid, Metamorphoses 6). Cronus swallowing his children (Theogony 459–491) is related, but the victims are gods."
+      "revealNote": "Examples: Tantalus serves his son Pelops to the gods (Johnston, “Tantalus Tests the Gods”; hence Pelops’ ivory shoulder); the Cyclops Polyphemus devours Odysseus’ men (Odyssey 9.287–298); the Laestrygonians (Odyssey 10.116); and the man-eating mares of Diomedes (Apollodorus 2.5.8). Cronus swallowing his children (Theogony 459–491) is related, but the victims are gods."
     },
     {
       "id": "wa1",
       "section": "Myth",
       "type": "open",
-      "prompt": "How are bodies of water meaningful in myth? (underworld, cities, etc.)",
+      "prompt": "How are bodies of water meaningful in myth?",
       "accepted": [],
-      "modelAnswer": "Water marks boundaries and transitions. Underworld: its rivers (Styx, Acheron, Cocytus, Pyriphlegethon, Odyssey 10.513–515), the lake of Memory and the spring of Lethe on the gold tablets, and Okeanos at the world’s edge (Odyssey 11.13) separate the living from the dead. The sea tests heroes and shows the gods’ favour or anger: Poseidon’s anger at Odysseus (Odyssey 1.19–20, 9.528) and Jason’s voyage (Pindar, Pythian 4). Cities and peoples: river gods as ancestors (Asopus and his daughters, Apollodorus 1.9.3; Acheloüs in Ovid, Metamorphoses 8), and springs that mark a place’s founding, as with Poseidon’s salt spring on the Athenian Acropolis (Apollodorus 3.14.1). Water also purifies, as when Heracles diverts rivers to clean the Augean stables (Apollodorus 2.5.5).",
-      "revealNote": "The Athenian Acropolis spring (Apollodorus 3.14.1) is from outside our readings."
+      "modelAnswer": "Water marks boundaries and transitions. Underworld: its rivers (Styx, Acheron, Cocytus, Pyriphlegethon, Odyssey 10.513–515), the lake of Memory on the gold tablets, and Okeanos at the world’s edge (Odyssey 11.13) separate the living from the dead. The sea tests heroes and shows the gods’ favour or anger: Poseidon’s anger at Odysseus (Odyssey 9.528) and Jason’s voyage (Pindar, Pythian 4). Cities and peoples: river gods such as Acheloüs in Ovid, Metamorphoses 8. Water also purifies, as when Heracles diverts rivers to clean the Augean stables (Apollodorus 2.5.5).",
+      "revealNote": null
     },
     {
       "id": "ri1",
       "section": "Underworld",
       "type": "short",
-      "prompt": "Name a river in the underworld.",
+      "prompt": "The gods swear oaths by the River ____ which is in the ____.",
       "accepted": [
         "Styx",
-        "Acheron",
-        "Lethe",
-        "Cocytus",
-        "Kokytos",
-        "Phlegethon",
-        "Pyriphlegethon"
+        "the Styx",
+        "River Styx",
+        "the River Styx"
       ],
-      "revealNote": "Styx, Acheron, Lethe, Cocytus and Phlegethon (Pyriphlegethon). Odyssey 10.513–515 names Acheron, Pyriphlegethon, Cocytus and the Styx; Hesiod’s Theogony 775–806 describes the Styx as the river by which the gods swear. Lethe is the river or spring of forgetfulness (Aeneid 6; the Orphic gold tablets)."
+      "revealNote": "The Styx, in the underworld. Hesiod, Theogony 775–806, describes the Styx as the river by which the gods swear."
     },
     {
       "id": "ca1",
       "section": "Heroes",
       "type": "open",
-      "prompt": "Name at least two stories of stolen cattle in our readings (Hermes, Odysseus, etc.).",
+      "prompt": "Name at least two stories of stolen cattle in our readings.",
       "accepted": [],
       "modelAnswer": "Examples: Hermes steals fifty of Apollo’s cattle on the day he is born, drives them backwards and wears twig sandals to hide his tracks (Homeric Hymn 4, from about line 70); Heracles drives off Geryon’s cattle (Apollodorus 2.5.10), and in Roman versions Cacus steals some of them (Livy 1.7); Odysseus’ crew slaughter and eat the cattle of Helios, and Zeus destroys the ship (Odyssey 12.260–402); and Melampus tries to drive off the cattle of Iphiclus to win Pero for his brother (Odyssey 11.287–297).",
       "revealNote": "Strictly, Helios’ cattle are killed rather than stolen, but they are the usual comparison."
-    },
-    {
-      "id": "gr1",
-      "section": "Myth",
-      "type": "open",
-      "prompt": "Name at least two stories of greed in myth.",
-      "accepted": [],
-      "modelAnswer": "Examples: Erysichthon, who cuts down Demeter’s sacred grove and is cursed with endless hunger (Ovid, Metamorphoses 8.738–878); Midas, whose wish that all he touches turn to gold nearly starves him (Ovid, Metamorphoses 11); and Eriphyle, who accepts gold for her husband’s life (Odyssey 11.326–327). Tantalus and Atreus also appear with greed in some tellings, but they are better examples of hubris and revenge.",
-      "revealNote": "Midas is outside our readings; Erysichthon is in Metamorphoses VIII."
     },
     {
       "id": "my1",
@@ -434,17 +424,17 @@
       "type": "open",
       "prompt": "What is a mythographer? Name one.",
       "accepted": [],
-      "modelAnswer": "A mythographer is an ancient author who collects, summarizes and systematizes myths, usually in prose and as a reference, with the aim of recording them, unlike a poet, tragedian or historian who uses myth for other ends. Examples from our readings: Apollodorus (the Library, a handbook of myth, from the Labours of Heracles to the Trojan War), Diodorus Siculus (Library of History, Book 4: Heracles and Theseus) and Hyginus (Fabulae, a Roman-era mythographer writing in Latin). Because they gather variants, they are useful for comparing versions but are not a single authoritative “original”.",
+      "modelAnswer": "A mythographer is an ancient author who collects, summarizes and systematizes myths, usually in prose and as a reference, with the aim of recording them, unlike a poet, tragedian or historian who uses myth for other ends. Examples from our readings: Apollodorus (the Library, including the Labours of Heracles) and Diodorus Siculus (Library of History, Book 4: Heracles and Theseus). Because they gather variants, they are useful for comparing versions but are not a single authoritative “original”.",
       "revealNote": null
     },
     {
       "id": "ro1",
       "section": "Rome",
       "type": "open",
-      "prompt": "Name at least two Roman-only deities (Flora, etc.).",
+      "prompt": "Name at least two Roman-only deities.",
       "accepted": [],
-      "modelAnswer": "Flora (with the Floralia and her own priest, the flamen), Janus, Pomona, Quirinus and the Lares (the lecture’s list); also Vertumnus (Ovid, Metamorphoses 14) and Terminus. Not Roman-only: Apollo, Dionysus and Zeus (whom the Romans call Jupiter) are Greek gods who were adopted in Rome.",
-      "revealNote": "Vertumnus and Terminus are my additions beyond the lecture list."
+      "modelAnswer": "Flora (with the Floralia and her own priest, the flamen), Janus, Pomona, Quirinus, and the Lares.",
+      "revealNote": null
     },
     {
       "id": "rg1",
@@ -452,16 +442,16 @@
       "type": "open",
       "prompt": "How did the Roman texts differ from the Greek texts we read?",
       "accepted": [],
-      "modelAnswer": "Roman texts (Livy, Ovid, Vergil) are written, literary works by named authors who knew the earlier Greek versions and openly reworked them (interpretatio Romana), whereas Homer was probably an oral poet. They tie myth to Roman history and identity: foundation legends such as Aeneas, Romulus and Remus (Livy 1), and values such as virtus and pietas (Aeneid). They add Roman-only gods and Latin names (Jove, Venus). They also often show more interest in emotion, female experience (the Heroides), suffering, nature, wordplay and politics.",
-      "revealNote": "Based on the lecture notes and Livy and Ovid; these are generalizations, so support them with a text."
+      "modelAnswer": "The Roman texts we read (Livy and Ovid) are written, literary works by named authors who knew the earlier Greek versions and openly reworked them (interpretatio Romana), whereas Homer was probably an oral poet. They tie myth to Roman history and identity, including foundation legends such as Aeneas, Romulus and Remus in Livy 1. They use Latin names (Jove, Venus) and, especially in Ovid, often show more interest in emotion, female experience (the Heroides), suffering, nature, wordplay and politics.",
+      "revealNote": "These are generalizations: support them with Livy or Ovid."
     },
     {
       "id": "de1",
       "section": "Death",
       "type": "open",
-      "prompt": "How might myth have helped ancient Greeks and Romans face death and disaster?",
+      "prompt": "How might myth have helped ancient Greeks and Romans face death and disasters like famine, plague, and war?",
       "accepted": [],
-      "modelAnswer": "Possible points: myth explains why death and misfortune exist, for example the seasons and Persephone’s third of the year below (Homeric Hymn 2), or Demeter’s famine (Hymn 2.305–313). It offers hope through initiation: “Happy is he among men … who has seen these mysteries” (Hymn 2.480–482) and the instructions on the Orphic gold tablets. It gives meaning through memory and fame (kleos) and through hero cult. It frames suffering as the gods’ anger and answerable by sacrifice and ritual (Apollo’s plague, Iliad 1). It shows transformation and continuity (Philemon and Baucis becoming trees, Ovid, Metamorphoses 8; Scylla as a bird). And it lets audiences face loss communally, through tragedy such as the Medea, and through the Odyssey’s descent.",
+      "modelAnswer": "Possible points: myth explains why death and misfortune exist, for example the seasons and Persephone’s third of the year below (Homeric Hymn 2), or Demeter’s famine (Hymn 2.305–313). It offers hope through initiation: “Happy is he among men … who has seen these mysteries” (Hymn 2.480–482) and the instructions on the Orphic gold tablets. It gives meaning through memory and fame (kleos) and through hero cult. It frames suffering as the gods’ anger and answerable by sacrifice and ritual (Apollo’s plague in the Trojan War, Iliad 1). It shows transformation and continuity (Philemon and Baucis becoming trees, Ovid, Metamorphoses 8; Scylla as a bird). And it lets audiences face loss communally, through tragedy such as the Medea, and through the Odyssey’s descent.",
       "revealNote": null
     },
     {
@@ -470,7 +460,7 @@
       "type": "open",
       "prompt": "In the texts we read, do you think myth perpetuates or challenges social values?",
       "accepted": [],
-      "modelAnswer": "There is no single right answer; use examples. The lecture’s frame: folktales reinforce cultural values, legends challenge them, and myths justify them. Perpetuates: hubris is punished (Tantalus, Ixion, Sisyphus); xenia is rewarded or violated (Philemon and Baucis, Metamorphoses 8; the Cyclops, Odyssey 9); the gods’ hierarchy justifies kings’ and heroes’ power; and Odysseus’ return restores a household order. Challenges: Medea’s speech on women’s lot and her revenge expose the costs of Greek marriage and the treatment of women (Medea 230–251); Achilles in Odyssey 11 says he would rather be a slave on earth than king of the dead (11.489–491), which questions heroic glory; and Ovid’s Heroides give voice to abandoned women. Often one text does both.",
+      "modelAnswer": "There is no single right answer; use examples. The lecture’s frame: folktales reinforce cultural values, legends challenge them, and myths justify them. Perpetuates: hubris is punished (Tantalus, Ixion, Sisyphus); xenia is rewarded or violated (Philemon and Baucis, Metamorphoses 8; the Cyclops, Odyssey 9); and the gods’ hierarchy justifies kings’ and heroes’ power. Challenges: Medea’s speech on women’s lot and her revenge expose the costs of Greek marriage and the treatment of women (Medea 230–251); Achilles in Odyssey 11 says he would rather be a slave on earth than king of the dead (11.489–491), which questions heroic glory; and Ovid’s Heroides give voice to abandoned women. Often one text does both.",
       "revealNote": "Take either side, or both, and support it with at least two examples."
     }
   ]
