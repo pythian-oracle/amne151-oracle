@@ -175,8 +175,9 @@
       "id": "ka1",
       "section": "Underworld",
       "type": "short",
-      "prompt": "Name an ancient text that describes a katabasis in detail.",
+      "prompt": "Name a myth narrative involving a katabasis.",
       "accepted": [
+        "Odysseus",
         "Odyssey",
         "Odyssey 11",
         "Odyssey XI",
@@ -190,9 +191,20 @@
         "Frogs",
         "Myth of Er",
         "Descent of Inanna",
-        "Inanna’s descent"
+        "Inanna’s descent",
+        "Odyssey (Book 11)",
+        "Odyssey Book 11",
+        "Book 11",
+        "Book XI",
+        "Orpheus",
+        "Orpheus and Eurydice",
+        "Heracles",
+        "Hercules",
+        "Herakles",
+        "Perseus",
+        "Aeneas"
       ],
-      "revealNote": "Best answers: Odyssey 11 (the Nekyia: Odysseus sacrifices at the edge of the world and consults the dead, including Tiresias, Elpenor, Anticleia and Achilles); Aeneid 6 (Aeneas guided by the Sibyl); and the Orphic gold tablets (instructions for the soul’s journey, such as a spring beside a white cypress and the water of Memory; Lecture 12). Shorter accounts: Heracles and Cerberus (Apollodorus 2.5.12), Orpheus (Apollodorus 1.3.2) and Persephone (Homeric Hymn 2). Aristophanes’ Frogs, Plato’s Myth of Er and the Sumerian Descent of Inanna also count, though they are outside our readings."
+      "revealNote": "Odyssey (Book 11), Orpheus, Heracles, Perseus, etc."
     },
     {
       "id": "ka2",
