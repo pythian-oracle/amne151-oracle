@@ -93,6 +93,7 @@ try {
   assert.match(preflight.headers.get('access-control-allow-headers') || '', /X-Sphinx-Request/);
   assert.match(preflight.headers.get('access-control-allow-headers') || '', /X-Sphinx-Host/);
   assert.match(preflight.headers.get('access-control-allow-headers') || '', /X-Sphinx-Room-Token/);
+  assert.match(preflight.headers.get('access-control-allow-headers') || '', /X-Player-Token/);
   assert.equal(preflight.headers.get('vary'), 'Origin');
 
   const badPreflight = await fetch(base + '/api/host/login', {

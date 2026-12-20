@@ -26,7 +26,9 @@
 
   function loadQuiz(id) {
     if (!roomCode || !playerToken) return Promise.reject(new Error('Join the room first.'));
-    return SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/quiz?token=' + encodeURIComponent(playerToken))
+    return SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/quiz', {
+      headers: { 'x-player-token': playerToken }
+    })
       .then(function (data) {
         if (id && data && data.id && data.id !== id) throw new Error('Quiz file missing: ' + id);
         return data;
@@ -463,7 +465,9 @@
 
   function pollPlay() {
     if (!roomCode || !playerToken) return;
-    SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/play?token=' + encodeURIComponent(playerToken))
+    SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/play', {
+      headers: { 'x-player-token': playerToken }
+    })
       .then(applyPlayState)
       .catch(function (err) {
         if (err.status === 410 || err.status === 404) {
@@ -571,6 +575,7 @@
     $('submitBtn').disabled = true;
     SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/answer', {
       method: 'POST',
+      headers: { 'x-player-token': playerToken },
       body: { playerToken: playerToken, payload: payload }
     }).then(function () {
       lastSubmittedQ = qIndex;

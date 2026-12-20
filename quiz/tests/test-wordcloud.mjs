@@ -87,6 +87,17 @@ try {
   }
   console.log('SEED', seeded.filter((x) => x === 'OK').length + '/' + seeded.length);
 
+  const xssJoin = await api(app.base, '/api/rooms/' + room + '/join', {
+    method: 'POST',
+    body: { name: 'Cloud Markup Student' },
+  });
+  const xssAns = await api(app.base, '/api/rooms/' + room + '/answer', {
+    method: 'POST',
+    headers: { 'x-player-token': xssJoin.data.playerToken },
+    body: { playerToken: xssJoin.data.playerToken, payload: { kind: 'cloud', words: { 0: { raw: '<img src=x onerror=alert(1)>' } } } },
+  });
+  if (xssAns.status !== 200) throw new Error('xss cloud answer failed: ' + JSON.stringify(xssAns.data));
+
   await sleep(2500);
   const info = await host.evaluate(() => {
     const stage = document.querySelector('#cloud .wc-stage');
@@ -104,7 +115,9 @@ try {
       maxFs: Math.max(...sizes, 0),
       minFs: Math.min(...sizes.filter(Boolean), 999),
       wrathFs: wrath ? parseFloat(getComputedStyle(wrath).fontSize) : 0,
-      rareFs: rare ? parseFloat(getComputedStyle(rare).fontSize) : 0
+      rareFs: rare ? parseFloat(getComputedStyle(rare).fontSize) : 0,
+      injected: !!document.querySelector('#cloud img, #cloud script'),
+      markupText: [...document.querySelectorAll('#cloud .wc-word')].some((w) => w.textContent.indexOf('<img') !== -1)
     };
   });
   console.log('CLOUD', JSON.stringify(info));
@@ -112,6 +125,8 @@ try {
   if (!info.allHorizontal) throw new Error('words must be horizontal (no rotation)');
   if (!(info.wrathFs > info.rareFs * 1.3)) throw new Error('frequency sizing not noticeable: ' + JSON.stringify(info));
   if (!(info.maxFs >= info.minFs * 1.5)) throw new Error('size range too flat: ' + JSON.stringify(info));
+  if (info.injected) throw new Error('word cloud rendered student markup as HTML');
+  if (!info.markupText) throw new Error('escaped cloud word missing from text: ' + JSON.stringify(info));
 
   await host.screenshot({ path: path.join(shotsDir, 'host-wordcloud.png'), fullPage: true });
   console.log('SHOT host-wordcloud.png');

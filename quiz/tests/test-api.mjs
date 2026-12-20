@@ -210,12 +210,16 @@ try {
     method: 'POST',
     body: { name: 'Live Quiz Reader' },
   });
-  const liveQuiz = await api(base, '/api/rooms/' + room + '/quiz?token=' + encodeURIComponent(join.data.playerToken));
+  const liveQuiz = await api(base, '/api/rooms/' + room + '/quiz', {
+    headers: { 'x-player-token': join.data.playerToken },
+  });
   assert.equal(liveQuiz.status, 200);
   assert.equal(liveQuiz.data.id, 'lecture-review-1');
   assert.ok(liveQuiz.data.questions.every((q) => q.accepted == null && q.correct == null && q.modelAnswer == null && q.aliases == null),
     'live player quiz must not include answer keys before reveal');
-  const play = await api(base, '/api/rooms/' + room + '/play?token=' + encodeURIComponent(join.data.playerToken));
+  const play = await api(base, '/api/rooms/' + room + '/play', {
+    headers: { 'x-player-token': join.data.playerToken },
+  });
   assert.equal(play.status, 200);
   assert.ok((play.data.quiz.questions || []).every((q) => q.accepted == null && q.correct == null && q.modelAnswer == null),
     'play state must not include answer keys before reveal');

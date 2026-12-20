@@ -157,9 +157,21 @@
     }
 
     var top = list[0];
-    meta.innerHTML =
-      '<span class="wc-top-label">Top: <strong>' + top.label + '</strong> ×' + top.count + '</span>' +
-      (totalResp ? '<span class="wc-total">' + totalResp + ' response' + (totalResp === 1 ? '' : 's') + '</span>' : '');
+    meta.textContent = '';
+    var topLabel = document.createElement('span');
+    topLabel.className = 'wc-top-label';
+    topLabel.appendChild(document.createTextNode('Top: '));
+    var strong = document.createElement('strong');
+    strong.textContent = top.label;
+    topLabel.appendChild(strong);
+    topLabel.appendChild(document.createTextNode(' ×' + top.count));
+    meta.appendChild(topLabel);
+    if (totalResp) {
+      var total = document.createElement('span');
+      total.className = 'wc-total';
+      total.textContent = totalResp + ' response' + (totalResp === 1 ? '' : 's');
+      meta.appendChild(total);
+    }
   }
 
   global.SphinxWordCloud = { render: render, fontSizeForCount: fontSizeForCount };

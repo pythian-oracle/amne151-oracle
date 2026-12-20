@@ -188,6 +188,10 @@ async function requireHost(req, res) {
   return true;
 }
 
+function playerTokenFrom(req) {
+  return String(req.headers["x-player-token"] || "").trim();
+}
+
 function requireCsrf(req, res) {
   if (req.method === "GET" || req.method === "HEAD") return true;
   if (!csrfOk(req)) {
@@ -282,14 +286,12 @@ async function handleApi(req, res, url) {
 
   const playMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/play$/);
   if (playMatch && method === "GET") {
-    const token = searchParams.get("token") || "";
-    return json(res, 200, await playState(playMatch[1], token));
+    return json(res, 200, await playState(playMatch[1], playerTokenFrom(req)));
   }
 
   const roomQuizMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/quiz$/);
   if (roomQuizMatch && method === "GET") {
-    const token = searchParams.get("token") || "";
-    return json(res, 200, await playQuiz(roomQuizMatch[1], token));
+    return json(res, 200, await playQuiz(roomQuizMatch[1], playerTokenFrom(req)));
   }
 
   const answerMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/answer$/);
@@ -297,7 +299,8 @@ async function handleApi(req, res, url) {
     if (!requireCsrf(req, res)) return;
     if (!actionRateOk(clientIp(req), "answer", 200)) return json(res, 429, { error: "Too many answers. Wait a moment and try again." });
     const body = await readBody(req);
-    return json(res, 200, await submitAnswer(answerMatch[1], body.playerToken, body.payload || body));
+    const token = playerTokenFrom(req) || String(body.playerToken || "");
+    return json(res, 200, await submitAnswer(answerMatch[1], token, body.payload || body));
   }
 
   if (pathname.startsWith("/api/host/")) {
@@ -334,7 +337,7 @@ async function handleApi(req, res, url) {
 
     const hostStateMatch = pathname.match(/^\/api\/host\/sessions\/([A-Za-z0-9]{4})$/);
     if (hostStateMatch && method === "GET") {
-      const roomToken = String(req.headers["x-sphinx-room-token"] || searchParams.get("hostToken") || "");
+      const roomToken = String(req.headers["x-sphinx-room-token"] || "");
       return json(res, 200, await hostState(hostStateMatch[1], roomToken));
     }
 
