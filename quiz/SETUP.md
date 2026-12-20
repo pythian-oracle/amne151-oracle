@@ -42,7 +42,7 @@ Published hosting uses Postgres (`DATABASE_URL`) and the generated `SPHINX_HOST_
 | Mode | URL |
 |------|-----|
 | Self-quiz | `…/quiz/self.html?quiz=lecture-review-1` |
-| Weekly self-study | `…/quiz/self.html` (unlocked after the live session, or by the presenter) |
+| Weekly self-study | `…/quiz/self.html` lists only quizzes the presenter has unlocked. Direct links such as `…/quiz/self.html?quiz=lecture-review-1&weekly=1&week=1&section=1` work when that week is unlocked. |
 | Presenter | `…/quiz/host.html` |
 | Scorebook | `…/quiz/scorebook.html` |
 | Student | QR / `…/quiz/play.html?room=XXXX` |

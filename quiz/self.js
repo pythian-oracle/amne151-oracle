@@ -2,7 +2,7 @@
   'use strict';
 
   var params = new URLSearchParams(location.search);
-  var quizId = params.get('quiz') || 'lecture-review-3';
+  var quizId = params.get('quiz') || '';
   var weeklyMode = params.get('weekly') === '1';
   var weekParam = params.get('week');
   var sectionParam = params.get('section');
@@ -40,11 +40,11 @@
       .then(function (data) {
         var unlocks = data.unlocks || [];
         if (!unlocks.length) {
-          box.innerHTML = '<p class="hint">Weekly self-study unlocks after that week’s live session, or when your presenter opens it.</p>';
+          box.innerHTML = '<p class="hint" id="unlockEmpty">No self-study quizzes are unlocked yet. Weekly practice opens after that week’s live session, or when your presenter unlocks it.</p>';
           show(box);
           return;
         }
-        var html = '<p class="hint">Unlocked weekly practice:</p><ul class="unlock-list">';
+        var html = '<p class="hint">Unlocked self-study quizzes:</p><ul class="unlock-list">';
         unlocks.forEach(function (u) {
           html += '<li><a href="self.html?quiz=' + encodeURIComponent(u.quiz_id) +
             '&weekly=1&week=' + encodeURIComponent(u.week_number) +
@@ -60,17 +60,26 @@
   }
 
   function loadQuiz() {
+    if (!quizId) {
+      $('startBtn').disabled = true;
+      hide($('startBtn'));
+      return Promise.resolve();
+    }
     var gate = Promise.resolve(true);
     if (weeklyMode) {
-      gate = SphinxApi.api('/api/self-study/check?weekly=1&quiz=' + encodeURIComponent(quizId) +
-        (sectionParam ? '&section=' + encodeURIComponent(sectionParam) : '') +
-        (weekParam ? '&week=' + encodeURIComponent(weekParam) : ''))
-        .then(function (data) {
-          if (!data.allowed) {
-            throw new Error('This week’s self-study is locked until the live session ends or your presenter unlocks it.');
-          }
-          return true;
-        });
+      if (!sectionParam || !weekParam) {
+        gate = Promise.reject(new Error('This week’s self-study is locked until the live session ends or your presenter unlocks it.'));
+      } else {
+        gate = SphinxApi.api('/api/self-study/check?weekly=1&quiz=' + encodeURIComponent(quizId) +
+          '&section=' + encodeURIComponent(sectionParam) +
+          '&week=' + encodeURIComponent(weekParam))
+          .then(function (data) {
+            if (!data.allowed) {
+              throw new Error('This week’s self-study is locked until the live session ends or your presenter unlocks it.');
+            }
+            return true;
+          });
+      }
     }
     return gate.then(function () {
       var url = weeklyMode
@@ -89,11 +98,14 @@
           : data.questions.length;
         $('quizMeta').textContent = (data.title || data.id) + ' · ' + nQ + ' questions';
         document.title = (data.title || 'Sphinx') + ' · self-quiz · AMNE 151';
+        $('startBtn').disabled = false;
+        show($('startBtn'));
       })
       .catch(function (err) {
         loadError.textContent = err.message || String(err);
         show(loadError);
         $('startBtn').disabled = true;
+        hide($('startBtn'));
       });
   }
 
@@ -516,17 +528,6 @@
     if ($('selfReviewList')) $('selfReviewList').innerHTML = '';
     renderQuestion();
   }
-
-  (function syncQuizSelect() {
-    var sel = $('quizSelect');
-    if (!sel) return;
-    sel.value = quizId;
-    sel.addEventListener('change', function () {
-      if (sel.value && sel.value !== quizId) {
-        location.search = '?quiz=' + encodeURIComponent(sel.value);
-      }
-    });
-  })();
 
   $('startBtn').addEventListener('click', start);
   $('checkBtn').addEventListener('click', check);
