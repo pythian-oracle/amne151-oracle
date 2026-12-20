@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sphinx — join · AMNE 151</title>
-  <link rel="stylesheet" href="quiz.css?v=202610301205">
+  <link rel="stylesheet" href="quiz.css?v=20261220">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -12,19 +12,19 @@
   <header class="top">
     <p class="course">UBC AMNE 151</p>
     <h1>The Sphinx asks…</h1>
-    <p class="sub">Live classroom · anonymous</p>
+    <p class="sub">Live classroom · attendance</p>
   </header>
   <div id="configBanner" class="notice warn hidden" role="alert"></div>
   <main id="main" class="play-wrap">
     <section id="joinPanel" class="panel">
-      <label class="q-label" for="nickInput">Nickname</label>
-      <input type="text" id="nickInput" maxlength="20" autocomplete="nickname" placeholder="Your nickname">
+      <label class="q-label" for="nickInput">Full name</label>
+      <input type="text" id="nickInput" maxlength="80" autocomplete="name" placeholder="Your full name">
       <label class="q-label" for="roomInput" style="margin-top:.8rem">Room code</label>
       <input type="text" id="roomInput" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="e.g. AB7K">
       <div class="nav">
         <button type="button" class="btn primary big" id="joinBtn">Enter</button>
       </div>
-      <p class="hint">Use a nickname, not your real name.</p>
+      <p class="hint">Use your real name so attendance and weekly scores can be recorded.</p>
     </section>
 
     <section id="waitPanel" class="panel waiting hidden">
@@ -54,6 +54,7 @@
     <section id="endedPanel" class="panel hidden">
       <p class="scroll speech">This room has closed.</p>
       <div class="my-score" id="endScore"></div>
+      <p class="hint"><a href="self.html">Practice this week’s quiz in self-study</a> once your presenter unlocks it.</p>
     </section>
 
     <section id="reviewPanel" class="panel review-panel play-review hidden" aria-live="polite">
@@ -63,10 +64,9 @@
       <div id="reviewList" class="review-list" aria-label="Answer review"></div>
     </section>
   </main>
-  <footer class="foot">AMNE 151 · Sphinx · no accounts</footer>
-  <script src="normalize.js?v=202610301205"></script>
-  <script src="firebase-config.js?v=202610301205"></script>
-  <script src="firebase-app.js?v=202610301205"></script>
-  <script src="play.js?v=202612032200"></script>
+  <footer class="foot">AMNE 151 · Sphinx · no student accounts</footer>
+  <script src="normalize.js?v=20261220"></script>
+  <script src="api.js?v=20261220b"></script>
+  <script src="play.js?v=20261220"></script>
 </body>
 </html>

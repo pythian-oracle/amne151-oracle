@@ -1,41 +1,32 @@
 /**
- * Live smoke: host + 3 phones against amne151-sphinx.
+ * Live smoke: host + 3 phones against the Term 2 server.
  * Order: Paris mc, Ixion, Chiron, Schliemann, Judgement, gate, Earth-born, Atreus, Troy, Argives, cloud.
- * Covers reveal stats, Review all (n/m correct), phone review mirror, podium, wipe.
+ * Covers reveal stats, Review all (n/m correct), phone review mirror, podium, end session.
  */
-import { spawn } from 'child_process';
 import { setTimeout as sleep } from 'timers/promises';
 import path from 'path';
 import fs from 'fs';
-import { fileURLToPath, pathToFileURL } from 'url';
-import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
+import { loadPlaywright, startServer, loginHostPage, openRoom } from './helpers.mjs';
 
 /** Merged button: press once to reveal (if needed), again to advance. */
 async function advance(page, wait = 450) {
   const t = (await page.textContent('#nextBtn')) || '';
   if (/Reveal/i.test(t)) { await page.click('#nextBtn'); await new Promise(r => setTimeout(r, wait)); }
+  await page.waitForFunction(() => /Next question|Final leaderboard/i.test(document.getElementById('nextBtn').textContent || ''), { timeout: 8000 });
   await page.click('#nextBtn');
   await new Promise(r => setTimeout(r, wait));
 }
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const quizDir = path.resolve(__dirname, '..');
-const root = path.resolve(quizDir, '..');
-const shotsDir = '/workspace/AMNE151/quiz-shots';
+const shotsDir = '/tmp/amne151-quiz-shots';
 fs.mkdirSync(shotsDir, { recursive: true });
 
-let playwright;
-try {
-  playwright = await import(pathToFileURL('/tmp/node_modules/playwright/index.mjs').href);
-} catch {
-  playwright = createRequire('/tmp/package.json')('playwright');
-}
-
+const playwright = await loadPlaywright();
 const PORT = 8766;
-const BASE = `http://127.0.0.1:${PORT}/quiz`;
-const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: root, stdio: 'ignore' });
-await sleep(700);
+const app = await startServer(PORT);
+const BASE = app.base + '/quiz';
 
 const browser = await playwright.chromium.launch({ headless: true });
 function L(m) { console.log(m); }
@@ -62,9 +53,9 @@ try {
   host.setDefaultTimeout(20000);
   host.on('dialog', async (d) => { L('HOST_DIALOG: ' + d.message()); await d.accept(); });
 
-  await host.goto(BASE + '/host.html', { waitUntil: 'networkidle' });
+  await loginHostPage(host, app.base);
   if (await host.$eval('#startRoomBtn', (el) => el.disabled)) fail('Open room disabled');
-  await host.click('#startRoomBtn');
+  await openRoom(host, { section: '1', week: '9', quiz: 'lecture-review-1' });
   await waitVisible(host, '#live');
   const room = (await host.textContent('#roomCodeDisplay')).trim();
   L('ROOM: ' + room);
@@ -87,9 +78,9 @@ try {
     return { ctx, page, name, nick };
   }
 
-  const p1 = await joinPlayer('P1', 'Achilles');
-  const p2 = await joinPlayer('P2', 'Hector');
-  const p3 = await joinPlayer('P3', 'Achilles');
+  const p1 = await joinPlayer('P1', 'Achilles Pelides');
+  const p2 = await joinPlayer('P2', 'Hector of Troy');
+  const p3 = await joinPlayer('P3', 'Patroclus of Opus');
 
   async function answerMc(p, indices) {
     await sleep(400);
@@ -143,14 +134,15 @@ try {
   await answerShort(p3, 'Sisyphus');
 
   await hostNext(); // Q2 Chiron
-  await hostNext(); // Q3 Schliemann open
+  await hostNext(); // Q3 ivory shoulder
+  await hostNext(); // Q4 Schliemann open
   await waitVisible(p1.page, '#answerLong');
   // No sample text in open box; single prompt + one hint
   const openPh = await p1.page.getAttribute('#answerLong', 'placeholder');
   if (openPh) fail('open answerLong should have no placeholder, got: ' + openPh);
   await p1.page.screenshot({ path: path.join(shotsDir, 'clean-open.png'), fullPage: true });
   L('SHOT: clean-open.png');
-  await hostNext(); // Q4 Judgement open
+  await hostNext(); // Q5 Judgement open
   await hostNext(); // Hard Mode gate
   await host.waitForSelector('#hmGateBox:visible', { timeout: 8000 });
   await host.click('#hmGateChooseMc'); // (a) keep normal MC
@@ -193,10 +185,7 @@ try {
   if (!/correct \(\d+%\)|response/i.test(review || '')) fail('review missing room stats');
   if (!/Aphrodite|Argives|Danaans|Ixion|Achilles|Cecrops|Erechtheus/i.test(review || '')) fail('review missing questions');
   // No student nicknames in review
-  if (/Achilles|Hector/.test(review || '') && /pts/.test(review || '')) {
-    // nicknames only ok if not as leaderboard - check no "pts"
-  }
-  if (/\bAchilles\b/.test(review || '') && /rank|pts/i.test(review || '')) {
+  if (/\bAchilles Pelides\b/.test(review || '') && /rank|pts/i.test(review || '')) {
     fail('review should not show player scores/names as board');
   }
   // Stats like 2/3 correct should appear for Q0
@@ -264,22 +253,13 @@ try {
 
   await host.click('#endBtn');
   await sleep(2200);
-  const gone = await browser.newPage().then(async (pg) => {
-    await pg.goto(BASE + '/host.html', { waitUntil: 'networkidle' });
-    const v = await pg.evaluate(async (roomCode) => {
-      const cfg = window.FIREBASE_CONFIG;
-      const { initializeApp } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js');
-      const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js');
-      const { getDatabase, ref, get } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js');
-      const app = initializeApp(cfg, 'w' + Math.random().toString(36).slice(2));
-      await signInAnonymously(getAuth(app));
-      return (await get(ref(getDatabase(app), 'rooms/' + roomCode))).val();
-    }, room);
-    await pg.close();
-    return v;
-  });
-  L('AFTER_WIPE: ' + JSON.stringify(gone));
-  if (gone != null) fail('room not wiped');
+  const ended = await fetch(app.base + '/api/rooms/' + room).then((r) => r.json());
+  L('AFTER_END: ' + JSON.stringify(ended));
+  if (!ended.ended) fail('room not ended');
+  const unlocks = await fetch(app.base + '/api/self-study').then((r) => r.json());
+  if (!(unlocks.unlocks || []).some((u) => u.week_number === 9 && u.quiz_id === 'lecture-review-1')) {
+    fail('self-study not unlocked after live session');
+  }
 
   await p1.ctx.close(); await p2.ctx.close(); await p3.ctx.close();
   L('LIVE_SMOKE_PASS');
@@ -288,6 +268,6 @@ try {
   L('LIVE_SMOKE_FAIL: ' + (e && e.stack ? e.stack : e));
 } finally {
   await browser.close().catch(() => {});
-  server.kill('SIGTERM');
+  await app.stop();
 }
 process.exit(exitCode);

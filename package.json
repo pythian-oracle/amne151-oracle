@@ -1,0 +1,24 @@
+{
+  "name": "amne151-oracle",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AMNE 151 Oracle site and Term 2 Sphinx quiz with persistent live sessions, attendance, and weekly scores.",
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "node scripts/migrate.mjs",
+    "test": "node quiz/tests/run-all.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}

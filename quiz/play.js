@@ -2,52 +2,35 @@
   'use strict';
 
   var $ = function (id) { return document.getElementById(id); };
-  var fb = null;
   var quiz = null;
   var roomCode = null;
   var myUid = null;
   var myNick = null;
-  var metaUnsub = null;
-  var playersUnsub = null;
-  var answersUnsub = null;
+  var playerToken = null;
   var currentMeta = null;
   var hardMode = false;
-  var playersMap = {};
   var answersTree = {};
   var lastSubmittedQ = null;
   var renderedRound = 0;
   var renderedQ = null;
+  var pollTimer = null;
+  var myScore = 0;
+  var myRank = 0;
+  var playerCount = 0;
 
   function show(el) { el.classList.remove('hidden'); }
   function hide(el) { el.classList.add('hidden'); }
   function kind(q) { return QuizNormalize.questionKind(q); }
 
-  function showConfigBanner(msg) {
-    var b = $('configBanner');
-    b.innerHTML = msg;
-    show(b);
-  }
+  function tokenKey(code) { return 'sphinx-player-' + code; }
 
   function loadQuiz(id) {
-    return fetch('quizzes/' + encodeURIComponent(id) + '.json', { cache: 'no-store' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('Quiz file missing: ' + id);
-        return r.json();
+    if (!roomCode || !playerToken) return Promise.reject(new Error('Join the room first.'));
+    return SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/quiz?token=' + encodeURIComponent(playerToken))
+      .then(function (data) {
+        if (id && data && data.id && data.id !== id) throw new Error('Quiz file missing: ' + id);
+        return data;
       });
-  }
-
-  function ensureFirebase() {
-    if (!SphinxFirebase.isConfigured()) {
-      showConfigBanner('<strong>Live quiz is not configured yet.</strong> Try the <a href="self.html">self-quiz</a>.');
-      $('joinBtn').disabled = true;
-      return Promise.reject(new Error('not configured'));
-    }
-    return SphinxFirebase.init().then(function (api) {
-      fb = api;
-      return fb.signInAnonymously();
-    }).then(function () {
-      myUid = fb.auth.currentUser && fb.auth.currentUser.uid;
-    });
   }
 
   function questionAt(i) {
@@ -70,80 +53,11 @@
   }
 
   function refreshMyScore() {
-    if (!quiz) return;
-    var openedMap = {};
-    // Use questionOpenedAt only for current question; earlier Qs get no speed (or 0 bonus) unless stored per-q.
-    // Host sets questionOpenedAt each time a question opens; for past questions we score correctness only (speed 0)
-    // by passing openedAt = answer.at (no bonus) when unknown — better: pass null → speed 0.
-    var board = QuizNormalize.computeLeaderboard(quiz, playersMap, answersTree, {
-      currentQ: currentMeta ? currentMeta.currentQ : -1,
-      openedAt: currentMeta ? currentMeta.questionOpenedAt : null
-    });
-    // Fix: computeLeaderboard only applies openedAt to currentQ — good enough for speed on current;
-    // for past questions speedFactor(null) = 0 so only base points. To be fairer, score past with
-    // openedAt = ans.at - something... Actually for past Qs we want full speed credit based on
-    // when they answered relative to when Q was open. Without per-question openedAt history,
-    // award full speed bonus for correct past answers (openedAt = ans.at).
-    board = computeBoardFair();
-    var me = null, i;
-    for (i = 0; i < board.length; i++) {
-      if (board[i].uid === myUid) { me = board[i]; break; }
-    }
-    var text = me
-      ? ('Score ' + me.score + ' · rank ' + me.rank + '/' + board.length)
-      : 'Score 0';
+    var text = 'Score ' + myScore + (playerCount ? (' · rank ' + myRank + '/' + playerCount) : '');
     ['myScore', 'waitScore', 'endScore', 'reviewScore'].forEach(function (id) {
       var el = $(id);
       if (el) el.textContent = text + (myNick ? ' · ' + myNick : '');
     });
-  }
-
-  function openedAtForQuestion(qIndex) {
-    var map;
-    if (!currentMeta) return null;
-    map = currentMeta.openedByQ;
-    if (map && map[qIndex] != null) return map[qIndex];
-    if (map && map[String(qIndex)] != null) return map[String(qIndex)];
-    if (Number(currentMeta.currentQ) === qIndex && currentMeta.questionOpenedAt) {
-      return currentMeta.questionOpenedAt;
-    }
-    return null;
-  }
-
-  function computeBoardFair() {
-    var players = playersMap || {};
-    var totals = Object.create(null);
-    var uid, qIndex, q, ansMap, ans, qs, opened;
-    for (uid in players) {
-      if (Object.prototype.hasOwnProperty.call(players, uid)) totals[uid] = 0;
-    }
-    qs = (quiz && quiz.questions) || [];
-    for (qIndex = 0; qIndex < qs.length; qIndex++) {
-      q = qs[qIndex];
-      if (!QuizNormalize.isGradable(q)) continue;
-      ansMap = answersTree[qIndex] || {};
-      opened = openedAtForQuestion(qIndex);
-      for (uid in ansMap) {
-        if (!Object.prototype.hasOwnProperty.call(ansMap, uid) || !ansMap[uid]) continue;
-        ans = ansMap[uid];
-        if (totals[uid] == null) totals[uid] = 0;
-        totals[uid] += QuizNormalize.scoreForAnswer(q, ans, opened);
-      }
-    }
-    var rows = [], seen = Object.create(null), i, n;
-    for (uid in totals) {
-      if (!Object.prototype.hasOwnProperty.call(totals, uid)) continue;
-      n = (players[uid] && players[uid].nick) || 'Player';
-      rows.push({ uid: uid, nick: n, score: totals[uid] });
-      seen[uid] = true;
-    }
-    for (uid in players) {
-      if (seen[uid]) continue;
-      rows.push({ uid: uid, nick: players[uid].nick || 'Player', score: 0 });
-    }
-    rows.sort(function (a, b) { return b.score - a.score || String(a.nick).localeCompare(String(b.nick)); });
-    for (i = 0; i < rows.length; i++) rows[i].rank = i + 1;
-    return rows;
   }
 
   function renderMc(q) {
@@ -287,7 +201,8 @@
       }
       renderedQ = qIndex;
     }
-    if (lastSubmittedQ === qIndex) {
+    if (lastSubmittedQ === qIndex || myAnswerFor(qIndex)) {
+      lastSubmittedQ = qIndex;
       $('submitBtn').disabled = true;
       setStatus('ok', 'Answer sent. Watch the screen.');
     }
@@ -320,12 +235,12 @@
   function myAnswerFor(qIndex) {
     var map = answersForQuestion(qIndex);
     if (!myUid || !map) return null;
-    return map[myUid] || null;
+    return map[myUid] || map[String(myUid)] || null;
   }
 
   function describeOwnAnswer(q, ans) {
     var k = kind(q);
-    var g, sel, opts, labels, words, key, parts;
+    var g, sel, opts, labels, key, parts;
     if (!ans) return { text: '—', mark: 'none' };
     if (k === 'mc') {
       opts = q.options || [];
@@ -377,7 +292,7 @@
 
   function renderPlayerReview() {
     var list = $('reviewList');
-    var qs, i, q, k, html, disp, accepted, opts, cor, j, words, groups, own, map;
+    var qs, i, q, k, html, disp, accepted, opts, cor, j, groups, own, map;
     if (!list || !quiz) return;
     qs = quiz.questions || [];
     html = '';
@@ -509,79 +424,97 @@
     showAnswerUI(q, qIndex);
   }
 
-  function listen(code) {
-    if (metaUnsub) metaUnsub();
-    if (playersUnsub) playersUnsub();
-    if (answersUnsub) answersUnsub();
-    metaUnsub = fb.onValue(fb.ref('rooms/' + code + '/meta'), function (snap) {
-      var meta = snap.val();
-      if (!meta) {
-        hide($('joinPanel')); hide($('waitPanel')); hide($('answerPanel'));
-        hidePlayerReview();
-        show($('endedPanel'));
-        return;
-      }
-      if (!quiz || quiz.id !== meta.quizId) {
-        loadQuiz(meta.quizId).then(function (data) {
-          quiz = data;
-          onMeta(meta);
-        }).catch(function (e) { setStatus('warn', e.message || String(e)); });
-      } else {
+  function applyPlayState(state) {
+    myUid = String(state.studentId);
+    myNick = state.displayName;
+    myScore = state.score || 0;
+    myRank = state.rank || 0;
+    playerCount = state.playerCount || 0;
+    var merged = {};
+    var q, uid;
+    var src = state.answers && Object.keys(state.answers).length ? state.answers : {};
+    for (q in src) {
+      if (Object.prototype.hasOwnProperty.call(src, q)) merged[q] = src[q];
+    }
+    for (q in (state.myAnswers || {})) {
+      if (!Object.prototype.hasOwnProperty.call(state.myAnswers, q)) continue;
+      if (!merged[q]) merged[q] = {};
+      merged[q][String(myUid)] = state.myAnswers[q];
+    }
+    answersTree = merged;
+    var meta = state.meta;
+    if (state.quiz) {
+      quiz = state.quiz;
+      onMeta(meta);
+    } else if (!quiz || quiz.id !== state.quizId) {
+      loadQuiz(state.quizId).then(function (data) {
+        quiz = data;
         onMeta(meta);
-      }
-    });
-    playersUnsub = fb.onValue(fb.ref('rooms/' + code + '/players'), function (snap) {
-      playersMap = snap.val() || {};
-      refreshMyScore();
-    });
-    answersUnsub = fb.onValue(fb.ref('rooms/' + code + '/answers'), function (snap) {
-      answersTree = snap.val() || {};
-      refreshMyScore();
-      if (currentMeta && currentMeta.review && $('reviewPanel') &&
-          !$('reviewPanel').classList.contains('hidden')) {
-        renderPlayerReview();
-      }
-    });
+      }).catch(function (e) { setStatus('warn', e.message || String(e)); });
+    } else {
+      onMeta(meta);
+    }
+    if (currentMeta && currentMeta.review && $('reviewPanel') &&
+        !$('reviewPanel').classList.contains('hidden')) {
+      renderPlayerReview();
+    }
+    refreshMyScore();
+  }
+
+  function pollPlay() {
+    if (!roomCode || !playerToken) return;
+    SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/play?token=' + encodeURIComponent(playerToken))
+      .then(applyPlayState)
+      .catch(function (err) {
+        if (err.status === 410 || err.status === 404) {
+          hide($('joinPanel')); hide($('waitPanel')); hide($('answerPanel'));
+          hidePlayerReview();
+          show($('endedPanel'));
+        }
+      });
+  }
+
+  function listen() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollPlay();
+    pollTimer = setInterval(pollPlay, 700);
   }
 
   function join() {
     var code = String($('roomInput').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-    var nickRaw = $('nickInput').value;
+    var nameRaw = $('nickInput').value;
+    var cleaned = QuizNormalize.sanitizeRealName ? QuizNormalize.sanitizeRealName(nameRaw) : String(nameRaw || '').trim();
     if (!/^[A-Z0-9]{4}$/.test(code)) {
       alert('Enter the 4-character room code');
       return;
     }
+    if (!cleaned) {
+      alert('Enter your full name');
+      return;
+    }
     roomCode = code;
     $('joinBtn').disabled = true;
-    ensureFirebase()
-      .then(function () { return fb.get(fb.ref('rooms/' + code + '/meta')); })
-      .then(function (snap) {
-        if (!snap.val()) throw new Error('No room with that code. Check the projector.');
-        return fb.get(fb.ref('rooms/' + code + '/players'));
-      })
-      .then(function (snap) {
-        var existing = snap.val() || {};
-        myNick = QuizNormalize.uniquifyNick(nickRaw, existing, myUid);
-        return fb.set(fb.ref('rooms/' + code + '/players/' + myUid), {
-          nick: myNick,
-          joinedAt: Date.now()
-        });
-      })
-      .then(function () {
-        try { localStorage.setItem('sphinx-quiz-nick', myNick); } catch (e) {}
-        history.replaceState(null, '', 'play.html?room=' + encodeURIComponent(code));
-        showWaiting('Connected. Loading…');
-        listen(code);
-      })
-      .catch(function (err) {
-        $('joinBtn').disabled = false;
-        if (err && err.message === 'not configured') return;
-        var msg = err.message || String(err);
-        if (/PERMISSION_DENIED|permission/i.test(msg)) {
-          msg += '\n\nThe TA may still need to publish the latest database.rules.json (players path).';
-        }
-        alert(msg);
-      });
+    var savedTok = null;
+    try { savedTok = localStorage.getItem(tokenKey(code)); } catch (e) {}
+    SphinxApi.api('/api/rooms/' + encodeURIComponent(code) + '/join', {
+      method: 'POST',
+      body: { name: cleaned, playerToken: savedTok }
+    }).then(function (joined) {
+      playerToken = joined.playerToken;
+      myUid = String(joined.studentId);
+      myNick = joined.displayName;
+      try {
+        localStorage.setItem(tokenKey(code), playerToken);
+        localStorage.setItem('sphinx-quiz-name', myNick);
+      } catch (e) {}
+      history.replaceState(null, '', 'play.html?room=' + encodeURIComponent(code));
+      showWaiting('Connected. Loading…');
+      if (joined.state) applyPlayState(joined.state);
+      listen();
+    }).catch(function (err) {
+      $('joinBtn').disabled = false;
+      alert(err.message || String(err));
+    });
   }
 
   function buildPayload(q) {
@@ -592,21 +525,12 @@
         var entries = hardMcEntries(q);
         if (!entries.length) return { error: 'Type at least one answer.' };
         var mapped = QuizNormalize.mapHardModeAnswer(entries, q);
-        if (!mapped.matched.length && mapped.unmatched.length) {
-          // Still submit phantoms so host can score 0
-        }
         raw = mapped.raw || entries.join(', ');
-        norm = QuizNormalize.normalizeAnswer(raw) || mapped.choiceStr || 'x';
-        if (!mapped.choiceStr) {
-          mapped.choiceStr = String((q.options || []).length);
-        }
         return {
           kind: 'mc',
           choiceStr: mapped.choiceStr,
           raw: String(raw).slice(0, 280),
-          norm: String(norm).slice(0, 280),
-          hardMode: true,
-          at: Date.now()
+          hardMode: true
         };
       }
       sel = selectedMc();
@@ -614,8 +538,7 @@
       choiceStr = QuizNormalize.choiceStrFromIndices(sel);
       labels = sel.map(function (ix) { return (q.options || [])[ix] || String(ix); });
       raw = labels.join(', ');
-      norm = QuizNormalize.normalizeAnswer(raw) || choiceStr;
-      return { kind: 'mc', choiceStr: choiceStr, raw: raw.slice(0, 280), norm: String(norm).slice(0, 280), at: Date.now() };
+      return { kind: 'mc', choiceStr: choiceStr, raw: raw.slice(0, 280), choices: sel };
     }
     if (k === 'cloud') {
       words = cloudWords();
@@ -629,40 +552,35 @@
         wordsObj[i] = { raw: words[i], norm: wnorm };
       }
       if (!Object.keys(wordsObj).length) return { error: 'Words were empty after cleaning.' };
-      raw = words.join(', ');
-      norm = words.map(function (w) { return QuizNormalize.normalizeAnswer(w); }).filter(Boolean).join(' ');
-      return { kind: 'cloud', words: wordsObj, raw: raw.slice(0, 280), norm: String(norm).slice(0, 280), at: Date.now(),
-        round: QuizNormalize.cloudRoundFor(currentMeta, Number(currentMeta && currentMeta.currentQ) || 0) };
+      return { kind: 'cloud', words: wordsObj };
     }
     raw = (k === 'open' ? $('answerLong').value : $('answer').value);
     raw = String(raw || '').trim();
     if (!raw) return { error: 'Type an answer first.' };
     if (raw.length > 280) return { error: 'Keep it under 280 characters.' };
-    norm = QuizNormalize.normalizeAnswer(raw);
-    if (!norm) return { error: 'That answer is empty after cleaning.' };
-    return { kind: k === 'open' ? 'open' : 'short', raw: raw, norm: norm, at: Date.now() };
+    return { kind: k === 'open' ? 'open' : 'short', raw: raw };
   }
 
   function submit() {
-    if (!fb || !roomCode || !currentMeta) return;
+    if (!roomCode || !currentMeta || !playerToken) return;
     var qIndex = Number(currentMeta.currentQ) || 0;
     var q = questionAt(qIndex);
     if (!q) return;
     var payload = buildPayload(q);
     if (payload.error) { setStatus('warn', payload.error); return; }
-    if (!myUid) { setStatus('warn', 'Not signed in anonymously yet — try again.'); return; }
     $('submitBtn').disabled = true;
-    fb.set(fb.ref('rooms/' + roomCode + '/answers/' + qIndex + '/' + myUid), payload)
-      .then(function () {
-        lastSubmittedQ = qIndex;
-        setStatus('ok', 'Answer sent. Watch the screen.');
-        $('submitBtn').textContent = 'Sent';
-        refreshMyScore();
-      })
-      .catch(function (e) {
-        $('submitBtn').disabled = false;
-        setStatus('warn', e.message || String(e));
-      });
+    SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/answer', {
+      method: 'POST',
+      body: { playerToken: playerToken, payload: payload }
+    }).then(function () {
+      lastSubmittedQ = qIndex;
+      setStatus('ok', 'Answer sent. Watch the screen.');
+      $('submitBtn').textContent = 'Sent';
+      pollPlay();
+    }).catch(function (e) {
+      $('submitBtn').disabled = false;
+      setStatus('warn', e.message || String(e));
+    });
   }
 
   $('joinBtn').addEventListener('click', join);
@@ -678,9 +596,9 @@
   });
 
   try {
-    var savedNick = localStorage.getItem('sphinx-quiz-nick');
-    if (savedNick && $('nickInput') && !$('nickInput').value) {
-      $('nickInput').value = savedNick;
+    var savedName = localStorage.getItem('sphinx-quiz-name') || localStorage.getItem('sphinx-quiz-nick');
+    if (savedName && $('nickInput') && !$('nickInput').value) {
+      $('nickInput').value = savedName;
     }
   } catch (e) {}
 
@@ -688,8 +606,14 @@
   var pre = params.get('room');
   if (pre) $('roomInput').value = pre.toUpperCase();
 
-  if (!SphinxFirebase.isConfigured()) {
-    showConfigBanner('<strong>Live quiz is not configured yet.</strong> Use the <a href="self.html">self-quiz</a>.');
-    $('joinBtn').disabled = true;
+  if (pre && /^[A-Z0-9]{4}$/.test(pre.toUpperCase())) {
+    try {
+      var existingTok = localStorage.getItem(tokenKey(pre.toUpperCase()));
+      var existingName = localStorage.getItem('sphinx-quiz-name');
+      if (existingTok && existingName) {
+        $('nickInput').value = existingName;
+        join();
+      }
+    } catch (e) {}
   }
 })();

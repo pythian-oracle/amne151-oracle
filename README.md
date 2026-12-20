@@ -35,6 +35,9 @@ Until CONFIG is filled in, the Transmit button just tells students to use **Copy
 ## Changing things later
 Wording lives in `game.js` (the `QUESTIONS` list and the `say(...)` lines). Edit, then upload the file to GitHub again.
 
+## Sphinx quiz (Term 2)
+Live classroom quizzes, real-name attendance, and the weekly scorebook live under `quiz/`. Run `npm install && npm start`, then open the site from the Node server so live rooms and scores persist. See `quiz/SETUP.md`.
+
 ## Saved progress
 Answers are saved automatically in the student's own browser as they type, so if they close the tab they can pick up where they left off (the Pythia offers **Continue** or **Start over**). Nothing is sent anywhere until they press Transmit, and the saved copy is erased after a successful transmission. It only works on the same device and browser.
 

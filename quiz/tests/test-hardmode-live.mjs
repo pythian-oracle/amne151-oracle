@@ -2,38 +2,30 @@
  * Hard Mode live: after Judgement (Q5), presenter gate chooses (a) or (b).
  * Branch (b): phone types post-gate MC in a single textarea; screenshot phone.
  */
-import { spawn } from 'child_process';
 import { setTimeout as sleep } from 'timers/promises';
 import path from 'path';
 import fs from 'fs';
-import { fileURLToPath, pathToFileURL } from 'url';
-import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
+import { loadPlaywright, startServer, loginHostPage, openRoom } from './helpers.mjs';
 
 /** Merged button: press once to reveal (if needed), again to advance. */
 async function advance(page, wait = 450) {
   const t = (await page.textContent('#nextBtn')) || '';
   if (/Reveal/i.test(t)) { await page.click('#nextBtn'); await new Promise(r => setTimeout(r, wait)); }
+  await page.waitForFunction(() => /Next question|Final leaderboard/i.test(document.getElementById('nextBtn').textContent || ''), { timeout: 8000 });
   await page.click('#nextBtn');
   await new Promise(r => setTimeout(r, wait));
 }
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..', '..');
-const shotsDir = '/workspace/AMNE151/quiz-shots';
+const shotsDir = '/tmp/amne151-quiz-shots';
 fs.mkdirSync(shotsDir, { recursive: true });
 
-let playwright;
-try {
-  playwright = await import(pathToFileURL('/tmp/node_modules/playwright/index.mjs').href);
-} catch {
-  playwright = createRequire('/tmp/package.json')('playwright');
-}
-
+const playwright = await loadPlaywright();
 const PORT = 8772;
-const BASE = `http://127.0.0.1:${PORT}/quiz`;
-const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: root, stdio: 'ignore' });
-await sleep(600);
+const app = await startServer(PORT);
+const BASE = app.base + '/quiz';
 
 const browser = await playwright.chromium.launch({ headless: true });
 let code = 0;
@@ -48,7 +40,12 @@ async function waitLive(host) {
 
 /** Advance host past Q0–Q4 onto the Hard Mode gate (index 5). */
 async function advanceToGate(host) {
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 12; i++) {
+    const onGate = await host.evaluate(() => {
+      const box = document.getElementById('hmGateBox');
+      return box && !box.classList.contains('hidden');
+    });
+    if (onGate) break;
     await advance(host);
     await sleep(450);
   }
@@ -62,17 +59,17 @@ try {
   {
     const host = await browser.newPage();
     host.on('dialog', async (d) => d.accept());
-    await host.goto(BASE + '/host.html', { waitUntil: 'networkidle' });
+    await loginHostPage(host, app.base);
     if (await host.locator('#hardModeSetup').count()) throw new Error('hardModeSetup should be removed');
     if (await host.locator('#hardModeLive').count()) throw new Error('hardModeLive should be removed');
-    await host.click('#startRoomBtn');
+    await openRoom(host, { section: '1', week: '9', quiz: 'lecture-review-1' });
     await waitLive(host);
     const room = (await host.textContent('#roomCodeDisplay')).trim();
     console.log('ROOM_B', room);
 
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await phone.goto(BASE + '/play.html?room=' + room, { waitUntil: 'networkidle' });
-    await phone.fill('#nickInput', 'HardModeHero');
+    await phone.fill('#nickInput', 'Hard Mode Hero');
     await phone.click('#joinBtn');
     await sleep(1200);
 
@@ -86,7 +83,7 @@ try {
     await phone.waitForFunction(() => {
       const w = document.getElementById('waitPanel');
       const t = document.getElementById('waitText');
-      return w && !w.classList.contains('hidden') && /deciding/i.test(t && t.textContent || '');
+      return w && !w.classList.contains('hidden') && /decision|deciding/i.test(t && t.textContent || '');
     }, { timeout: 10000 });
     console.log('PHONE_WAITING', await phone.textContent('#waitText'));
 
@@ -142,15 +139,15 @@ try {
   {
     const host = await browser.newPage();
     host.on('dialog', async (d) => d.accept());
-    await host.goto(BASE + '/host.html', { waitUntil: 'networkidle' });
-    await host.click('#startRoomBtn');
+    await loginHostPage(host, app.base);
+    await openRoom(host, { section: '2', week: '9', quiz: 'lecture-review-1' });
     await waitLive(host);
     const room = (await host.textContent('#roomCodeDisplay')).trim();
     console.log('ROOM_A', room);
 
     const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await phone.goto(BASE + '/play.html?room=' + room, { waitUntil: 'networkidle' });
-    await phone.fill('#nickInput', 'EasyModeHero');
+    await phone.fill('#nickInput', 'Easy Mode Hero');
     await phone.click('#joinBtn');
     await sleep(1000);
 
@@ -184,6 +181,6 @@ try {
   console.error('HARDMODE_LIVE_FAIL', e.stack || e);
 } finally {
   await browser.close();
-  server.kill('SIGTERM');
+  await app.stop();
 }
 process.exit(code);

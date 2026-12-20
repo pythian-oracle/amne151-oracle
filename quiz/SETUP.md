@@ -1,191 +1,82 @@
-# Sphinx quiz — setup for Teresa
+# Sphinx quiz — Term 2 setup
 
-Firebase project: **amne151-sphinx**  
-Web config is in `quiz/firebase-config.js` (SDK **13.1.0**).
+The live quiz uses a Postgres-backed API. Firebase is no longer used.
 
-## Console steps
+## Hosting split
 
-### A. Anonymous Authentication (already done if students can open rooms)
+Students and the presenter open the **frontend on GitHub Pages**:
 
-1. Console → **amne151-sphinx**
-2. **Build → Authentication → Sign-in method**
-3. **Anonymous → Enable → Save**
+`https://pythian-oracle.github.io/amne151-oracle/`
 
-### B. Publish Realtime Database rules — **required again for leaderboard**
+That site serves the Oracle pages and the quiz HTML/JS/CSS. Quiz JSON with answer keys is **not** loaded from GitHub Pages. `quiz/play.js` and `quiz/self.js` always call the API through `quiz/api.js`.
 
-Live smoke (2026-10-28) against the currently published rules:
+The **API and database** stay on Grok Build:
 
-| Path / shape | Result |
-|---|---|
-| Open room + Anonymous auth | OK |
-| Short / MC (`choiceStr`) / cloud (`words`) answers | OK |
-| `rooms/$room/players/$uid` nicknames | **PERMISSION_DENIED** |
-| Host **End & wipe** (deletes whole room) | OK |
+`https://amne-oracle.apps.grok.bot`
 
-Until you republish, students cannot join with a nickname and the leaderboard stays empty.
+When the page hostname is `pythian-oracle.github.io`, `quiz/api.js` sends `/api/*` requests to that Grok Build origin. On `localhost`, `127.0.0.1`, or `amne-oracle.apps.grok.bot`, the same helper uses same-origin `/api/*`.
 
-1. **Build → Realtime Database → Rules**
-2. Replace the editor with the **full** JSON in `quiz/database.rules.json` (also pasted below)
-3. **Publish**
+Join links and QR codes are built with relative URLs such as `new URL("play.html", window.location.href)`, so a Pages room opens as:
 
-What the new rules add vs a short-answer-only ruleset:
+`https://pythian-oracle.github.io/amne151-oracle/quiz/play.html?room=XXXX`
 
-- `players/$uid` — each student writes only their own `{ nick, joinedAt }` (nick ≤ 20 chars)
-- `meta.questionOpenedAt` / `meta.openedByQ` — host records open time per question (speed bonus)
-- Answer `kind`: `short` / `type` / `open` / `mc` / `cloud`
-- MC uses string `choiceStr` (e.g. `"0,2"`); cloud uses `words/{0..4}/{raw,norm}`
-- Room delete by host removes **answers and players**
+The Grok Build API allowlists `https://pythian-oracle.github.io` for CORS and CSRF. Presenter sign-in returns a signed session token; Pages stores it in `sessionStorage` and sends `Authorization: Bearer <token>` because third-party cookies are blocked. CSV export fetches the scorebook with that Bearer header and downloads a Blob.
 
-### Full rules (paste into Firebase → Rules)
+If GitHub Pages publishes the whole repository, `quiz/quizzes/*.json` would be downloadable and those files contain answer keys. Keep Pages from publishing that folder, or publish only the static frontend files the pages actually load. The Grok Build server already refuses `/quiz/quizzes/` as a static path.
 
-Prefer copying from `quiz/database.rules.json` (same content):
+Student browsers must be able to call the Grok Build API. A private Grok Bot sign-in gate in front of `https://amne-oracle.apps.grok.bot` will block those cross-origin requests.
 
-```json
-{
-  "rules": {
-    "rooms": {
-      "$room": {
-        ".read": true,
-        ".write": "auth != null && !newData.exists() && data.child('meta').child('hostUid').val() === auth.uid",
-        "meta": {
-          ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || (data.exists() && data.child('hostUid').val() === auth.uid))",
-          ".validate": "newData.hasChildren(['hostUid', 'hostToken', 'quizId', 'currentQ', 'revealed', 'createdAt']) && newData.child('hostUid').val() === auth.uid && newData.child('hostToken').isString() && newData.child('hostToken').val().length >= 16 && newData.child('hostToken').val().length <= 128 && newData.child('quizId').isString() && newData.child('quizId').val().length <= 80 && newData.child('currentQ').isNumber() && newData.child('currentQ').val() >= 0 && newData.child('currentQ').val() <= 100 && newData.child('revealed').isBoolean() && newData.child('createdAt').isNumber()",
-          "hostUid": {
-            ".validate": "newData.isString() && newData.val() === auth.uid"
-          },
-          "hostToken": {
-            ".validate": "newData.isString() && newData.val().length >= 16 && newData.val().length <= 128"
-          },
-          "quizId": {
-            ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9._-]{1,80}$/)"
-          },
-          "title": {
-            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 120)"
-          },
-          "phase": {
-            ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^(lobby|question|reveal|ended)$/))"
-          },
-          "ended": {
-            ".validate": "!newData.exists() || newData.isBoolean()"
-          },
-          "questionOpenedAt": {
-            ".validate": "!newData.exists() || newData.isNumber()"
-          },
-          "openedByQ": {
-            "$q": {
-              ".validate": "newData.isNumber()"
-            }
-          }
-        },
-        "players": {
-          "$uid": {
-            ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('meta').child('ended').val() != true",
-            ".validate": "newData.hasChildren(['nick', 'joinedAt']) && newData.child('nick').isString() && newData.child('nick').val().length > 0 && newData.child('nick').val().length <= 20 && newData.child('joinedAt').isNumber()"
-          }
-        },
-        "answers": {
-          "$q": {
-            "$uid": {
-              ".write": "auth != null && $uid === auth.uid && root.child('rooms').child($room).child('meta').child('ended').val() != true",
-              ".validate": "newData.hasChild('kind') && newData.hasChild('at') && newData.child('at').isNumber() && newData.child('kind').isString() && ( ( (newData.child('kind').val() === 'short' || newData.child('kind').val() === 'type' || newData.child('kind').val() === 'open') && newData.hasChild('raw') && newData.hasChild('norm') && newData.child('raw').isString() && newData.child('raw').val().length > 0 && newData.child('raw').val().length <= 280 && newData.child('norm').isString() && newData.child('norm').val().length > 0 && newData.child('norm').val().length <= 280 ) || ( newData.child('kind').val() === 'mc' && newData.hasChild('choiceStr') && newData.child('choiceStr').isString() && newData.child('choiceStr').val().matches(/^[0-9]+(,[0-9]+){0,19}$/) && newData.child('choiceStr').val().length <= 80 ) || ( newData.child('kind').val() === 'cloud' && newData.hasChild('words') ) )",
-              "words": {
-                "$i": {
-                  ".validate": "$i.matches(/^[0-4]$/) && newData.hasChildren(['raw','norm']) && newData.child('raw').isString() && newData.child('raw').val().length > 0 && newData.child('raw').val().length <= 40 && newData.child('norm').isString() && newData.child('norm').val().length > 0 && newData.child('norm').val().length <= 40"
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-}
+## Run locally
+
+```bash
+npm install
+npm start
 ```
 
----
+Open `http://127.0.0.1:3000/`. Presenter tools (`/quiz/host.html` and `/quiz/scorebook.html`) ask for the presenter secret. On this machine, if `SPHINX_HOST_SECRET` is unset, the server prints a local-only secret at startup.
+
+Published hosting uses Postgres (`DATABASE_URL`) and the generated `SPHINX_HOST_SECRET`.
 
 ## Modes
 
 | Mode | URL |
 |------|-----|
 | Self-quiz | `…/quiz/self.html?quiz=lecture-review-1` |
+| Weekly self-study | `…/quiz/self.html` (unlocked after the live session, or by the presenter) |
 | Presenter | `…/quiz/host.html` |
+| Scorebook | `…/quiz/scorebook.html` |
 | Student | QR / `…/quiz/play.html?room=XXXX` |
 
-### Live leaderboard (Kahoot-style)
+### Live session
 
-- On join, students enter a **nickname** (not a real name; max 20 chars; light profanity filter; duplicates get ` 2`, ` 3`, …).
-- Nicknames live at `rooms/$room/players/$uid` (each uid writes only itself).
-- **Scores are computed on the host** from answers + `at` timestamps vs `meta.questionOpenedAt` — phones never report their own score; they mirror the same math for “your score / rank”.
-- Gradable only: **short** and **mc** (single/multi). Open and cloud are not scored.
-- Correct = **1000** base; speed bonus up to **+500** scaled by time left in a ~20s window after the question opened.
-- MC multi: full points for the exact set; optional partial = (correct options hit) / (number of correct options).
-- After **Reveal**, presenter can show **Leaderboard** (top 5). On the last question reveal, **final podium** (1–2–3).
-- Each phone shows its own score and rank continuously.
-- **End & wipe** deletes the whole room (answers **and** players).
+- Host signs in, then chooses **section**, **week (1–12)**, and **quiz**.
+- Students join with their **full name**. The same name reconnects after a refresh and matches across weeks in that section.
+- Scores use the existing Sphinx math: 1000 base + up to 500 speed on graded short/MC items.
+- **End session** saves attendance and weekly scores, then unlocks that week for self-study. It does not wipe the term records.
+- Projector **Show student names** toggles real names on the answer wall and leaderboard.
 
-### Self-quiz
+### Scorebook
 
-Personal score only (“You got X of Y scored questions right”). No shared leaderboard, nothing stored on Firebase.
-
----
+- Per section or all sections: students × Weeks 1–12, attendance, scores, totals.
+- Rename sections (for example 201 / 203 / 204).
+- CSV export is UTF-8 with BOM for Apple Numbers / Canvas.
+- Self-study practice never writes attendance or live weekly scores.
 
 ## Question JSON types
 
-Shared file: `quiz/quizzes/<id>.json`.
-
-### Short answer (`short`, legacy alias `type`)
-
-```json
-{
-  "id": "h1",
-  "section": "Heroes",
-  "type": "short",
-  "prompt": "Whose punishment was being tied to a wheel for eternity?",
-  "accepted": ["Ixion"],
-  "revealNote": null
-}
-```
-
-Matching: case/accents/punctuation/articles; Greek folds; edit distance; accepts an answer token inside a longer phrase.
-
-### Open-ended (`open`)
-
-Live: answer **cards** (not a cloud). Self: model answer after continue. **Not scored.**
-
-### Multiple choice (`mc`)
-
-```json
-{
-  "type": "mc",
-  "multi": false,
-  "prompt": "Which goddess did Paris choose?",
-  "options": ["Hera", "Athena", "Aphrodite"],
-  "correct": [2]
-}
-```
-
-`multi: true` → multi-tap; `correct` is the exact set of indices.
-
-### Word cloud (`cloud`)
-
-Up to `max` (default 3) short words. Live frequency cloud. **Not scored.**
-
----
+Shared file: `quiz/quizzes/<id>.json`. Formats remain `short` (legacy `type`), `open`, `mc`, `cloud`, plus Hard Mode gates.
 
 ## Adding a quiz
 
 1. Add `quiz/quizzes/my-quiz.json`
-2. Self: `self.html?quiz=my-quiz`
-3. Host: add `<option value="my-quiz">…</option>` in `host.html`
+2. Restart the server (the catalog is read from that folder)
+3. Presenter: pick it when opening a room, or assign it to a week on the scorebook page
+4. Self: `self.html?quiz=my-quiz`
 
-## Privacy
+Do not rerun `build_lr3.py` unless you are regenerating quiz content on purpose.
 
-No real names required; nicknames only. Self-quiz stores nothing on a server. Live data wiped with **End & wipe**.
-
-## Dev checks (local)
+## Dev checks
 
 ```bash
-cd quiz && node test-normalize.mjs && node test-self.mjs
-# After rules republish: node test-live.mjs && node test-answers-rules.mjs
+npm test
 ```
