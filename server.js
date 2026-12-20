@@ -50,7 +50,11 @@ import {
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
-const HOST_PAGES = new Set(["/quiz/host.html", "/quiz/scorebook.html"]);
+const HEALTH = { ok: true, service: "amne151-sphinx-api" };
+
+function testStaticEnabled() {
+  return process.env.NODE_ENV === "test" && process.env.SPHINX_TEST_STATIC === "1";
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -184,6 +188,10 @@ async function requireHost(req, res) {
   return true;
 }
 
+function playerTokenFrom(req) {
+  return String(req.headers["x-player-token"] || "").trim();
+}
+
 function requireCsrf(req, res) {
   if (req.method === "GET" || req.method === "HEAD") return true;
   if (!csrfOk(req)) {
@@ -278,14 +286,12 @@ async function handleApi(req, res, url) {
 
   const playMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/play$/);
   if (playMatch && method === "GET") {
-    const token = searchParams.get("token") || "";
-    return json(res, 200, await playState(playMatch[1], token));
+    return json(res, 200, await playState(playMatch[1], playerTokenFrom(req)));
   }
 
   const roomQuizMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/quiz$/);
   if (roomQuizMatch && method === "GET") {
-    const token = searchParams.get("token") || "";
-    return json(res, 200, await playQuiz(roomQuizMatch[1], token));
+    return json(res, 200, await playQuiz(roomQuizMatch[1], playerTokenFrom(req)));
   }
 
   const answerMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/answer$/);
@@ -293,7 +299,8 @@ async function handleApi(req, res, url) {
     if (!requireCsrf(req, res)) return;
     if (!actionRateOk(clientIp(req), "answer", 200)) return json(res, 429, { error: "Too many answers. Wait a moment and try again." });
     const body = await readBody(req);
-    return json(res, 200, await submitAnswer(answerMatch[1], body.playerToken, body.payload || body));
+    const token = playerTokenFrom(req) || String(body.playerToken || "");
+    return json(res, 200, await submitAnswer(answerMatch[1], token, body.payload || body));
   }
 
   if (pathname.startsWith("/api/host/")) {
@@ -330,7 +337,7 @@ async function handleApi(req, res, url) {
 
     const hostStateMatch = pathname.match(/^\/api\/host\/sessions\/([A-Za-z0-9]{4})$/);
     if (hostStateMatch && method === "GET") {
-      const roomToken = String(req.headers["x-sphinx-room-token"] || searchParams.get("hostToken") || "");
+      const roomToken = String(req.headers["x-sphinx-room-token"] || "");
       return json(res, 200, await hostState(hostStateMatch[1], roomToken));
     }
 
@@ -369,9 +376,10 @@ async function handleApi(req, res, url) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://127.0.0.1");
+    const method = req.method || "GET";
     if (url.pathname.startsWith("/api/")) {
       res.corsHeaders = corsHeaders(req);
-      if ((req.method || "GET") === "OPTIONS") {
+      if (method === "OPTIONS") {
         handlePreflight(req, res);
         return;
       }
@@ -379,14 +387,15 @@ const server = http.createServer(async (req, res) => {
       if (handled === false) json(res, 404, { error: "Not found" });
       return;
     }
-    if (HOST_PAGES.has(url.pathname) && !(await hostAuthenticated(req))) {
-      const login = await readFile(path.join(ROOT, "quiz", "host-login.html"));
-      return send(res, 200, login, {
-        "content-type": "text/html; charset=utf-8",
-        "cache-control": "no-store",
-      });
+    if ((url.pathname === "/" || url.pathname === "/health") && (method === "GET" || method === "HEAD")) {
+      res.corsHeaders = corsHeaders(req);
+      return json(res, 200, HEALTH);
     }
-    await serveStatic(req, res, url.pathname);
+    if (testStaticEnabled()) {
+      await serveStatic(req, res, url.pathname);
+      return;
+    }
+    json(res, 404, { error: "Not found" });
   } catch (error) {
     const status = error.status || 500;
     if (!res.headersSent) {
@@ -399,5 +408,5 @@ await sql("SELECT 1");
 await syncQuizCatalog();
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("AMNE 151 Oracle listening on http://127.0.0.1:" + PORT);
+  console.log("AMNE 151 Sphinx API listening on http://127.0.0.1:" + PORT);
 });
