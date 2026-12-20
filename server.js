@@ -6,6 +6,7 @@ import { sql } from "./lib/db.js";
 import {
   checkHostSecret,
   clearHostCookie,
+  actionRateOk,
   clientIp,
   csrfOk,
   hostAuthenticated,
@@ -33,6 +34,7 @@ import {
 } from "./lib/live.js";
 import {
   catalog,
+  canAccessSelfStudyQuiz,
   isSelfStudyUnlocked,
   publicSelfStudy,
   renameSection,
@@ -225,19 +227,18 @@ async function handleApi(req, res, url) {
     const quizId = searchParams.get("quiz") || "";
     const sectionId = searchParams.get("section");
     const week = searchParams.get("week");
-    const allowed = await isSelfStudyUnlocked(quizId, sectionId, week);
+    const allowed = await canAccessSelfStudyQuiz(quizId, sectionId, week);
     if (!allowed) return json(res, 403, { error: "This week’s self-study is locked until the live session ends or your presenter unlocks it." });
     return json(res, 200, sanitizeQuizForSelfStudy(await loadQuiz(quizId)));
   }
 
   if (pathname === "/api/self-study/grade" && method === "POST") {
     if (!requireCsrf(req, res)) return;
+    if (!actionRateOk(clientIp(req), "grade", 120)) return json(res, 429, { error: "Too many practice checks. Wait a moment and try again." });
     const body = await readBody(req);
     const quizId = String(body.quizId || "");
-    if (body.weekly) {
-      const allowed = await isSelfStudyUnlocked(quizId, body.section, body.week);
-      if (!allowed) return json(res, 403, { error: "This week’s self-study is locked until the live session ends or your presenter unlocks it." });
-    }
+    const allowed = await canAccessSelfStudyQuiz(quizId, body.section, body.week);
+    if (!allowed) return json(res, 403, { error: "This week’s self-study is locked until the live session ends or your presenter unlocks it." });
     const quiz = await loadQuiz(quizId);
     return json(res, 200, gradeSelfStudyAnswer(quiz, Number(body.index), body.answer || {}));
   }
@@ -250,6 +251,7 @@ async function handleApi(req, res, url) {
   const joinMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/join$/);
   if (joinMatch && method === "POST") {
     if (!requireCsrf(req, res)) return;
+    if (!actionRateOk(clientIp(req), "join", 60)) return json(res, 429, { error: "Too many join attempts. Wait a moment and try again." });
     const body = await readBody(req);
     const joined = await joinSession(joinMatch[1], body);
     const state = await playState(joinMatch[1], joined.playerToken);
@@ -271,6 +273,7 @@ async function handleApi(req, res, url) {
   const answerMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/answer$/);
   if (answerMatch && method === "POST") {
     if (!requireCsrf(req, res)) return;
+    if (!actionRateOk(clientIp(req), "answer", 200)) return json(res, 429, { error: "Too many answers. Wait a moment and try again." });
     const body = await readBody(req);
     return json(res, 200, await submitAnswer(answerMatch[1], body.playerToken, body.payload || body));
   }
@@ -309,7 +312,8 @@ async function handleApi(req, res, url) {
 
     const hostStateMatch = pathname.match(/^\/api\/host\/sessions\/([A-Za-z0-9]{4})$/);
     if (hostStateMatch && method === "GET") {
-      return json(res, 200, await hostState(hostStateMatch[1]));
+      const roomToken = String(req.headers["x-sphinx-room-token"] || searchParams.get("hostToken") || "");
+      return json(res, 200, await hostState(hostStateMatch[1], roomToken));
     }
 
     const patchMatch = pathname.match(/^\/api\/host\/sessions\/([A-Za-z0-9]{4})\/meta$/);

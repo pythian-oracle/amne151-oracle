@@ -61,7 +61,7 @@ try {
       method: 'POST',
       body: { name: name.toLowerCase() },
     });
-    assert.equal(byName.data.studentId, join.data.studentId, 'refresh without token must not duplicate');
+    assert.equal(byName.status, 409, 'duplicate name without player token must be rejected');
 
     await api(base, '/api/rooms/' + room + '/answer', {
       method: 'POST',
@@ -136,6 +136,13 @@ try {
   assert.equal(created.status, 200, JSON.stringify(created.data));
   const room = created.data.roomCode;
 
+  const stateNoRoomToken = await api(base, '/api/host/sessions/' + room, { headers: hdr });
+  assert.equal(stateNoRoomToken.status, 403, 'host room state requires the room token');
+  const stateWithRoomToken = await api(base, '/api/host/sessions/' + room, {
+    headers: { ...hdr, 'x-sphinx-room-token': created.data.hostToken },
+  });
+  assert.equal(stateWithRoomToken.status, 200);
+
   const missingToken = await api(base, '/api/host/sessions/' + room + '/meta', {
     method: 'POST',
     headers: hdr,
@@ -175,6 +182,11 @@ try {
 
   const lockedQuiz = await api(base, '/api/self-study/quiz?quiz=lecture-review-3-mc&section=2&week=5');
   assert.equal(lockedQuiz.status, 403, 'locked weekly quiz JSON must be refused');
+  const lockedGrade = await api(base, '/api/self-study/grade', {
+    method: 'POST',
+    body: { quizId: 'lecture-review-3-mc', index: 0, section: 2, week: 5, answer: { choices: [1] } },
+  });
+  assert.equal(lockedGrade.status, 403, 'grade must enforce weekly lock even without weekly:true');
 
   await api(base, '/api/host/self-study', {
     method: 'POST',
@@ -214,6 +226,16 @@ try {
     body: { hostToken: created.data.hostToken },
   });
   assert.equal(ended.status, 200);
+
+  let limited = 0;
+  for (let i = 0; i < 90; i++) {
+    const r = await api(base, '/api/rooms/ZZZZ/join', {
+      method: 'POST',
+      body: { name: 'Rate Limit Student ' + i },
+    });
+    if (r.status === 429) { limited = r.status; break; }
+  }
+  assert.equal(limited, 429, 'join endpoint must rate-limit');
 
   console.log('API_TERM2_PASS');
 } catch (err) {

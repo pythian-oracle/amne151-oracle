@@ -499,7 +499,9 @@
 
   function pollHost() {
     if (!roomCode) return Promise.resolve();
-    return SphinxApi.api('/api/host/sessions/' + encodeURIComponent(roomCode))
+    return SphinxApi.api('/api/host/sessions/' + encodeURIComponent(roomCode), {
+      headers: { 'x-sphinx-room-token': hostToken || '' }
+    })
       .then(applyHostState)
       .catch(function (err) {
         if (err.status === 401) location.reload();
@@ -743,7 +745,9 @@
       history.replaceState(null, '', hostUrlFor(code));
     }
     hostToken = token;
-    SphinxApi.api('/api/host/sessions/' + encodeURIComponent(code))
+    SphinxApi.api('/api/host/sessions/' + encodeURIComponent(code), {
+      headers: { 'x-sphinx-room-token': token || '' }
+    })
       .then(function (state) {
         if (state.meta && state.meta.ended) throw new Error('Room already ended.');
         saveSession(code, token, state.meta.quizId);
