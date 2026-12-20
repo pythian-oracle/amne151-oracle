@@ -1,38 +1,30 @@
 /**
  * Seed ~20 cloud words on a live room, screenshot packed cloud, wipe.
  */
-import { spawn } from 'child_process';
 import { setTimeout as sleep } from 'timers/promises';
 import path from 'path';
 import fs from 'fs';
-import { fileURLToPath, pathToFileURL } from 'url';
-import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
+import { loadPlaywright, startServer, loginHostPage, openRoom, api } from './helpers.mjs';
 
 /** Merged button: press once to reveal (if needed), again to advance. */
 async function advance(page, wait = 450) {
   const t = (await page.textContent('#nextBtn')) || '';
   if (/Reveal/i.test(t)) { await page.click('#nextBtn'); await new Promise(r => setTimeout(r, wait)); }
+  await page.waitForFunction(() => /Next question|Final leaderboard/i.test(document.getElementById('nextBtn').textContent || ''), { timeout: 8000 });
   await page.click('#nextBtn');
   await new Promise(r => setTimeout(r, wait));
 }
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..', '..');
-const shotsDir = '/workspace/AMNE151/quiz-shots';
+const shotsDir = '/tmp/amne151-quiz-shots';
 fs.mkdirSync(shotsDir, { recursive: true });
 
-let playwright;
-try {
-  playwright = await import(pathToFileURL('/tmp/node_modules/playwright/index.mjs').href);
-} catch {
-  playwright = createRequire('/tmp/package.json')('playwright');
-}
-
+const playwright = await loadPlaywright();
 const PORT = 8771;
-const BASE = `http://127.0.0.1:${PORT}/quiz`;
-const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: root, stdio: 'ignore' });
-await sleep(600);
+const app = await startServer(PORT);
+const BASE = app.base + '/quiz';
 
 const SAMPLE = [
   ['wrath', 'anger'], ['pride'], ['honour', 'glory'], ['rage'], ['wrath'],
@@ -46,8 +38,8 @@ let code = 0;
 try {
   const host = await browser.newPage();
   host.on('dialog', async (d) => d.accept());
-  await host.goto(BASE + '/host.html', { waitUntil: 'networkidle' });
-  await host.click('#startRoomBtn');
+  await loginHostPage(host, app.base);
+  await openRoom(host, { section: '1', week: '9', quiz: 'lecture-review-1' });
   for (let i = 0; i < 40; i++) {
     await sleep(200);
     if (!(await host.evaluate(() => document.getElementById('live').classList.contains('hidden')))) break;
@@ -55,15 +47,22 @@ try {
   const room = (await host.textContent('#roomCodeDisplay')).trim();
   console.log('ROOM', room);
 
-  // Advance to cloud (index 10): 5 next → gate → choose (a) → 4 next → cloud
-  for (let i = 0; i < 5; i++) {
+  // Advance to cloud: through the Hard Mode gate, then remaining questions
+  for (let i = 0; i < 12; i++) {
+    const onGate = await host.evaluate(() => {
+      const box = document.getElementById('hmGateBox');
+      return box && !box.classList.contains('hidden');
+    });
+    if (onGate) break;
     await advance(host);
     await sleep(350);
   }
   await host.waitForSelector('#hmGateBox:visible', { timeout: 8000 });
   await host.click('#hmGateChooseMc');
   await sleep(450);
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 8; i++) {
+    const promptNow = await host.textContent('#prompt');
+    if (/In your view/i.test(promptNow || '')) break;
     await advance(host);
     await sleep(350);
   }
@@ -72,38 +71,20 @@ try {
   if (!/In your view/i.test(prompt)) throw new Error('not on cloud Q: ' + prompt);
 
   // Seed answers via Firebase from page
-  const seeded = await host.evaluate(async ({ roomCode, samples }) => {
-    const cfg = window.FIREBASE_CONFIG;
-    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js');
-    const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js');
-    const { getDatabase, ref, set } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js');
-    const results = [];
-    for (let i = 0; i < samples.length; i++) {
-      const app = initializeApp(cfg, 'seed' + i + Math.random().toString(36).slice(2, 6));
-      const auth = getAuth(app);
-      await signInAnonymously(auth);
-      const uid = auth.currentUser.uid;
-      const words = {};
-      samples[i].forEach((w, j) => {
-        const norm = w.toLowerCase().replace(/\s+/g, ' ').trim();
-        words[j] = { raw: w, norm };
-      });
-      const payload = {
-        kind: 'cloud',
-        words,
-        raw: samples[i].join(', '),
-        norm: samples[i].map((w) => w.toLowerCase()).join(' '),
-        at: Date.now()
-      };
-      try {
-        await set(ref(getDatabase(app), `rooms/${roomCode}/answers/10/${uid}`), payload);
-        results.push('OK');
-      } catch (e) {
-        results.push(e.code || e.message);
-      }
-    }
-    return results;
-  }, { roomCode: room, samples: SAMPLE });
+  const seeded = [];
+  for (let i = 0; i < SAMPLE.length; i++) {
+    const join = await api(app.base, '/api/rooms/' + room + '/join', {
+      method: 'POST',
+      body: { name: 'Cloud Student ' + (i + 1) },
+    });
+    const words = {};
+    SAMPLE[i].forEach((w, j) => { words[j] = { raw: w }; });
+    const ans = await api(app.base, '/api/rooms/' + room + '/answer', {
+      method: 'POST',
+      body: { playerToken: join.data.playerToken, payload: { kind: 'cloud', words } },
+    });
+    seeded.push(ans.status === 200 ? 'OK' : (ans.data.error || ans.status));
+  }
   console.log('SEED', seeded.filter((x) => x === 'OK').length + '/' + seeded.length);
 
   await sleep(2500);
@@ -170,17 +151,15 @@ try {
   }));
   console.log('CLEARED', JSON.stringify(cleared));
   if (cleared.words !== 0 || cleared.resp !== '0') throw new Error('cloud not cleared: ' + JSON.stringify(cleared));
-  const r1 = await host.evaluate(async ({ roomCode }) => {
-    const cfg = window.FIREBASE_CONFIG;
-    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js');
-    const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js');
-    const { getDatabase, ref, set } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js');
-    const app = initializeApp(cfg, 'r1' + Math.random().toString(36).slice(2, 6));
-    const auth = getAuth(app); await signInAnonymously(auth);
-    await set(ref(getDatabase(app), `rooms/${roomCode}/answers/10/${auth.currentUser.uid}`),
-      { kind: 'cloud', words: { 0: { raw: 'kleos', norm: 'kleos' } }, raw: 'kleos', norm: 'kleos', at: Date.now(), round: 1 });
-    return 'OK';
-  }, { roomCode: room });
+  const r1join = await api(app.base, '/api/rooms/' + room + '/join', {
+    method: 'POST',
+    body: { name: 'Cloud Round Two' },
+  });
+  const r1ans = await api(app.base, '/api/rooms/' + room + '/answer', {
+    method: 'POST',
+    body: { playerToken: r1join.data.playerToken, payload: { kind: 'cloud', words: { 0: { raw: 'kleos' } } } },
+  });
+  const r1 = r1ans.status === 200 ? 'OK' : (r1ans.data.error || r1ans.status);
   await sleep(1500);
   const after = await host.evaluate(() => [...document.querySelectorAll('#cloud .wc-word')].map((w) => w.textContent.trim()));
   console.log('ROUND1', r1, JSON.stringify(after));
@@ -195,6 +174,6 @@ try {
   console.error('WORDCLOUD_TEST_FAIL', e.stack || e);
 } finally {
   await browser.close();
-  server.kill('SIGTERM');
+  await app.stop();
 }
 process.exit(code);

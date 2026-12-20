@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The Sphinx — self-quiz · AMNE 151</title>
-  <link rel="stylesheet" href="quiz.css?v=202610301205">
+  <link rel="stylesheet" href="quiz.css?v=20261220">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -12,12 +12,13 @@
   <header class="top">
     <p class="course">UBC AMNE 151</p>
     <h1>The Sphinx asks…</h1>
-    <p class="sub">Self-quiz · answers stay on this device</p>
+    <p class="sub">Self-quiz · practice stays on this device</p>
   </header>
   <main id="main" class="wrap">
     <div id="loadError" class="notice warn hidden" role="alert"></div>
     <section id="intro" class="panel">
-      <p class="scroll speech">Answer at your own pace. You will know at once if you are right. Nothing leaves this browser.</p>
+      <p class="scroll speech">Answer at your own pace. You will know at once if you are right. Practice scores are not recorded as attendance.</p>
+      <div id="unlockCatalog" class="unlock-catalog hidden"></div>
       <p id="quizMeta" class="hint"></p>
       <div class="setup-row">
         <label for="quizSelect"><strong>Quiz</strong></label>
@@ -51,7 +52,7 @@
     <section id="done" class="panel hidden" aria-live="polite">
       <h2 style="font-weight:normal;margin-top:0">The Sphinx nods</h2>
       <p id="scoreLine"></p>
-      <p class="hint">Your answers were not sent anywhere. Review below, or retry.</p>
+      <p class="hint">Your practice answers were not saved as live attendance or weekly scores. Review below, or retry.</p>
       <div id="selfReviewList" class="review-list" aria-label="Answer review"></div>
       <div class="nav">
         <button type="button" class="btn primary" id="retryBtn">Retry quiz</button>
@@ -59,8 +60,8 @@
       </div>
     </section>
   </main>
-  <footer class="foot">AMNE 151 · self-quiz · nothing stored on a server</footer>
-  <script src="normalize.js?v=202610301205"></script>
-  <script src="self.js?v=202612032210"></script>
+  <footer class="foot">AMNE 151 · self-quiz · live scores stay separate</footer>
+  <script src="normalize.js?v=20261220"></script>
+  <script src="self.js?v=20261220"></script>
 </body>
 </html>

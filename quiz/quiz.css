@@ -172,3 +172,18 @@ textarea{min-height:5.5rem;resize:vertical}
 .open-cards.answer-wall .open-card{font-size:1.5rem;line-height:1.35;padding:.9rem 1.1rem;overflow-wrap:anywhere;animation:wallIn .25s ease}
 .open-cards.answer-wall .wall-name{display:block;margin-top:.5rem;font-size:.95rem;color:var(--muted);letter-spacing:.04em}
 @keyframes wallIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* Scorebook + self-study unlocks */
+.scorebook-wrap{max-width:1180px}
+.scorebook-toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.4rem 0 1rem}
+.section-tabs{display:flex;flex-wrap:wrap;gap:.4rem;flex:1}
+.scorebook-scroll{overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+table.scorebook{border-collapse:collapse;width:100%;font-size:.92rem}
+table.scorebook th,table.scorebook td{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;white-space:nowrap}
+table.scorebook th{background:#F1E8D4;font-weight:normal;letter-spacing:.04em}
+table.scorebook tbody tr:nth-child(even){background:#FFFDF8}
+.week-admin{margin-top:.6rem}
+.unlock-cell label{display:inline-block;margin:.15rem .5rem .15rem 0;font-size:.88rem}
+.unlock-catalog{margin:.4rem 0 1rem}
+.unlock-list{margin:.2rem 0 0;padding-left:1.2rem}
+.unlock-list li{margin:.25rem 0}

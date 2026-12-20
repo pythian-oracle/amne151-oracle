@@ -412,6 +412,31 @@
     return s;
   }
 
+  /** Full classroom name: trim, collapse spaces, keep letters/marks, cap at 80. */
+  function sanitizeRealName(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').trim();
+    try {
+      s = s.replace(/[^\p{L}\p{M}\p{N}\s.'’\-]/gu, '');
+    } catch (e) {
+      s = s.replace(/[^A-Za-zÀ-ÿ0-9\s.'’\-]/g, '');
+    }
+    s = s.replace(/\s+/g, ' ').trim();
+    if (s.length > 80) s = s.slice(0, 80).trim();
+    if (!s || MILD_BLOCK.test(s)) return '';
+    return s;
+  }
+
+  /** Stable match key so the same student is recognized across weeks and reconnects. */
+  function realNameKey(raw) {
+    var s = sanitizeRealName(raw);
+    if (!s) return '';
+    s = stripAccents(s).toLowerCase();
+    s = s.replace(/['’]/g, '');
+    s = s.replace(/[^a-z0-9\s-]/g, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    return s;
+  }
+
   function uniquifyNick(base, playersMap, selfUid) {
     var nick = sanitizeNick(base);
     var used = Object.create(null);
@@ -662,6 +687,8 @@
     computeLeaderboard: computeLeaderboard,
     sanitizeNick: sanitizeNick,
     uniquifyNick: uniquifyNick,
+    sanitizeRealName: sanitizeRealName,
+    realNameKey: realNameKey,
     parseHardModeEntries: parseHardModeEntries,
     hardModePhraseHints: hardModePhraseHints,
     aliasesForOption: aliasesForOption,

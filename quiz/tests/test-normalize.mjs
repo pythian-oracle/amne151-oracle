@@ -38,6 +38,10 @@ assert.ok(N.isHardModeGate({ type: 'hardModeGate' }));
 assert.ok(!N.isGradable({ type: 'hardModeGate' }));
 assert.strictEqual(N.sanitizeNick('Alex!!!'), 'Alex');
 assert.strictEqual(N.uniquifyNick('Alex', { a: { nick: 'Alex' } }, 'b'), 'Alex 2');
+assert.strictEqual(N.sanitizeRealName('  Mary Anne O\'Connor  '), 'Mary Anne O\'Connor');
+assert.ok(N.sanitizeRealName('Alexandra Papadopoulos-Smith').length > 20);
+assert.strictEqual(N.realNameKey('Mary Anne O\'Connor'), N.realNameKey('  mary anne oconnor '));
+assert.notStrictEqual(N.realNameKey('Cloud Student 1'), N.realNameKey('Cloud Student 2'));
 
 const score = N.scoreForAnswer(
   { type: 'short', accepted: ['Ixion'] },

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sphinx — attendance &amp; scorebook · AMNE 151</title>
+  <link rel="stylesheet" href="quiz.css?v=20261220">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <p class="course">UBC AMNE 151 · Presenter</p>
+    <h1>Attendance &amp; weekly scores</h1>
+    <p class="sub">Three sections · Weeks 1–12</p>
+  </header>
+  <main id="main" class="wrap scorebook-wrap">
+    <section class="panel">
+      <p class="scroll speech">Live-session attendance and scores persist for the term. Self-study practice never changes these records.</p>
+      <div class="scorebook-toolbar">
+        <div class="section-tabs" id="sectionTabs" role="tablist"></div>
+        <a class="btn primary" id="csvBtn" href="/api/host/scorebook.csv?section=all">Export CSV</a>
+        <a class="btn" href="host.html">Back to presenter</a>
+      </div>
+      <div id="renameBox" class="setup-row"></div>
+      <div class="scorebook-scroll">
+        <table class="scorebook" id="scoreTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="scoreEmpty">No students recorded yet.</p>
+    </section>
+    <section class="panel" style="margin-top:1rem">
+      <h2 style="font-weight:normal;margin-top:0">Weekly quizzes &amp; self-study</h2>
+      <p class="hint">Assign a quiz to each week. After a live session ends, that week unlocks for self-study. You can also unlock or lock a week by hand.</p>
+      <div id="weekAdmin"></div>
+    </section>
+  </main>
+  <footer class="foot">AMNE 151 · presenter scorebook</footer>
+  <script src="api.js?v=20261220"></script>
+  <script src="scorebook.js?v=20261220"></script>
+</body>
+</html>

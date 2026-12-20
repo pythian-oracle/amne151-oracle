@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sphinx — presenter · AMNE 151</title>
-  <link rel="stylesheet" href="quiz.css?v=202612032140">
+  <link rel="stylesheet" href="quiz.css?v=20261220">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -16,17 +16,18 @@
   <div id="configBanner" class="notice warn hidden" role="alert"></div>
   <main id="main" class="wrap">
     <section id="setup" class="panel">
-      <p class="scroll speech">Choose a quiz, open a room, and show the QR code. Students answer from their phones.</p>
+      <p class="scroll speech">Choose the section, week, and quiz, then open a room and show the QR code. Students join with their real names.</p>
       <div class="setup-row">
+        <label for="sectionSelect"><strong>Section</strong></label>
+        <select id="sectionSelect"></select>
+        <label for="weekSelect"><strong>Week</strong></label>
+        <select id="weekSelect"></select>
         <label for="quizSelect"><strong>Quiz</strong></label>
-        <select id="quizSelect">
-          <option value="lecture-review-3" selected>Final Review</option>
-          <option value="lecture-review-3-mc">Final Review (multiple choice)</option>
-          <option value="lecture-review-1">Heroes &amp; Iliad</option>
-        </select>
+        <select id="quizSelect"></select>
         <button type="button" class="btn primary" id="startRoomBtn">Open room</button>
       </div>
-      <p class="hint">A host link is saved in this browser so you can refresh. Do not share it with students.</p>
+      <p class="hint">A host session is saved in this browser so you can refresh. Do not share the presenter page with students.</p>
+      <p class="hint"><a href="scorebook.html">Attendance &amp; weekly scorebook</a> · <a href="../index.html">Oracle home</a> · <button type="button" class="btn" id="logoutBtn">Sign out</button></p>
     </section>
 
     <section id="live" class="hidden">
@@ -36,7 +37,7 @@
           <div id="qr" aria-hidden="true"></div>
           <div class="room-code" id="roomCodeDisplay">————</div>
           <p class="join-url" id="joinUrl"></p>
-          <p class="hint" style="margin-top:.6rem">One section at a time · anonymous</p>
+          <p class="hint" id="liveMetaHint" style="margin-top:.6rem">One section at a time</p>
         </aside>
         <div class="panel">
           <div class="stats">
@@ -52,7 +53,7 @@
             <h3 style="font-weight:normal;font-size:1.1rem;margin:.4rem 0">Live answers</h3>
             <div class="wall-opts">
               <label><input type="checkbox" id="liveAnswersToggle" checked> Show typed answers live before reveal</label>
-              <label><input type="checkbox" id="showNamesToggle"> Show nicknames</label>
+              <label><input type="checkbox" id="showNamesToggle" checked> Show student names</label>
             </div>
             <div class="bars" id="bars"></div>
             <div class="cloud hidden" id="cloud" aria-label="Word cloud"></div>
@@ -63,7 +64,7 @@
             <button type="button" class="btn hidden" id="newCloudBtn">New word cloud</button>
             <button type="button" class="btn" id="boardBtn">Leaderboard</button>
             <button type="button" class="btn" id="reviewBtn">Review all</button>
-            <button type="button" class="btn danger" id="endBtn">End &amp; wipe</button>
+            <button type="button" class="btn danger" id="endBtn">End session</button>
           </div>
         </div>
       </div>
@@ -85,12 +86,11 @@
       </section>
     </section>
   </main>
-  <footer class="foot">AMNE 151 · presenter · Firebase amne151-sphinx</footer>
+  <footer class="foot">AMNE 151 · presenter · live attendance recorded</footer>
   <script src="vendor/qrcode.min.js"></script>
   <script src="vendor/wordcloud.js?v=202610301205"></script>
-  <script src="normalize.js?v=202610301205"></script>
-  <script src="firebase-config.js?v=202610301205"></script>
-  <script src="firebase-app.js?v=202610301205"></script>
-  <script src="host.js?v=202612032200"></script>
+  <script src="normalize.js?v=20261220"></script>
+  <script src="api.js?v=20261220"></script>
+  <script src="host.js?v=20261220"></script>
 </body>
 </html>

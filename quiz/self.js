@@ -3,6 +3,9 @@
 
   var params = new URLSearchParams(location.search);
   var quizId = params.get('quiz') || 'lecture-review-3';
+  var weeklyMode = params.get('weekly') === '1';
+  var weekParam = params.get('week');
+  var sectionParam = params.get('section');
   var quiz = null;
   var idx = 0;
   var score = 0;
@@ -29,12 +32,54 @@
     });
   }
 
-  function loadQuiz() {
-    return fetch('quizzes/' + encodeURIComponent(quizId) + '.json', { cache: 'no-store' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('Could not load quiz “' + quizId + '” (' + r.status + ').');
-        return r.json();
+  function loadUnlockCatalog() {
+    var box = $('unlockCatalog');
+    if (!box) return Promise.resolve();
+    return fetch('/api/self-study', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : { unlocks: [] }; })
+      .then(function (data) {
+        var unlocks = data.unlocks || [];
+        if (!unlocks.length) {
+          box.innerHTML = '<p class="hint">Weekly self-study unlocks after that week’s live session, or when your presenter opens it.</p>';
+          show(box);
+          return;
+        }
+        var html = '<p class="hint">Unlocked weekly practice:</p><ul class="unlock-list">';
+        unlocks.forEach(function (u) {
+          html += '<li><a href="self.html?quiz=' + encodeURIComponent(u.quiz_id) +
+            '&weekly=1&week=' + encodeURIComponent(u.week_number) +
+            '&section=' + encodeURIComponent(u.section_id) + '">' +
+            escapeHtml(u.section_name) + ' · Week ' + escapeHtml(u.week_number) +
+            ' · ' + escapeHtml(u.title || u.quiz_id) + '</a></li>';
+        });
+        html += '</ul>';
+        box.innerHTML = html;
+        show(box);
       })
+      .catch(function () { /* catalog is optional when the API is offline */ });
+  }
+
+  function loadQuiz() {
+    var gate = Promise.resolve(true);
+    if (weeklyMode) {
+      gate = fetch('/api/self-study/check?weekly=1&quiz=' + encodeURIComponent(quizId) +
+        (sectionParam ? '&section=' + encodeURIComponent(sectionParam) : '') +
+        (weekParam ? '&week=' + encodeURIComponent(weekParam) : ''), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data.allowed) {
+            throw new Error('This week’s self-study is locked until the live session ends or your presenter unlocks it.');
+          }
+          return true;
+        });
+    }
+    return gate.then(function () {
+      return fetch('quizzes/' + encodeURIComponent(quizId) + '.json', { cache: 'no-store' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('Could not load quiz “' + quizId + '” (' + r.status + ').');
+          return r.json();
+        });
+    })
       .then(function (data) {
         quiz = data;
         var nQ = QuizNormalize.countableLength
@@ -489,5 +534,6 @@
     }
   });
 
+  loadUnlockCatalog();
   loadQuiz();
 })();

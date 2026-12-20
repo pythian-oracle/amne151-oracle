@@ -1,107 +1,73 @@
-import { spawn } from 'child_process';
-import { setTimeout as sleep } from 'timers/promises';
-import path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
-import { createRequire } from 'module';
+/**
+ * Answer payload validation on the Term 2 API (replaces Firebase rules probes).
+ */
+import { startServer, api, hostLogin, hostHeaders } from './helpers.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..', '..');
-let playwright;
+const PORT = 8767;
+const app = await startServer(PORT);
+const base = app.base;
+let failed = false;
+
 try {
-  playwright = await import(pathToFileURL('/tmp/node_modules/playwright/index.mjs').href);
-} catch {
-  playwright = createRequire('/tmp/package.json')('playwright');
-}
+  const cookie = await hostLogin(base);
+  const hdr = hostHeaders(cookie);
+  const created = await api(base, '/api/host/sessions', {
+    method: 'POST',
+    headers: hdr,
+    body: { sectionId: 1, weekNumber: 1, quizId: 'lecture-review-1' },
+  });
+  const room = created.data.roomCode;
+  console.log('ROOM', room);
 
-const server = spawn('python3', ['-m', 'http.server', '8767'], { cwd: root, stdio: 'ignore' });
-await sleep(600);
-const browser = await playwright.chromium.launch({ headless: true });
-const page = await browser.newPage();
-page.on('pageerror', (e) => console.log('PAGEERR', e.message));
+  const join = await api(base, '/api/rooms/' + room + '/join', {
+    method: 'POST',
+    body: { name: 'Probe Student Name' },
+  });
+  const token = join.data.playerToken;
+  const results = {};
 
-await page.goto('http://127.0.0.1:8767/quiz/host.html', { waitUntil: 'networkidle' });
-await page.click('#startRoomBtn');
-for (let i = 0; i < 40; i++) {
-  await sleep(200);
-  const ok = await page.evaluate(() => !document.getElementById('live').classList.contains('hidden'));
-  if (ok) break;
-}
-const room = (await page.textContent('#roomCodeDisplay')).trim();
-console.log('ROOM', room);
-
-const probes = await page.evaluate(async (roomCode) => {
-  const cfg = window.FIREBASE_CONFIG;
-  const { initializeApp } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js');
-  const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js');
-  const { getDatabase, ref, set, remove, update } = await import('https://www.gstatic.com/firebasejs/13.1.0/firebase-database.js');
-  const app2 = initializeApp(cfg, 'probe-' + Math.random().toString(36).slice(2));
-  const auth = getAuth(app2);
-  await signInAnonymously(auth);
-  const uid = auth.currentUser.uid;
-  const database = getDatabase(app2);
-  const results = { uid };
-
-  async function tryWrite(label, path, payload) {
-    try {
-      await set(ref(database, path), payload);
-      results[label] = 'OK';
-    } catch (e) {
-      results[label] = e.code || e.message;
-    }
+  async function tryAnswer(label, payload) {
+    const r = await api(base, '/api/rooms/' + room + '/answer', {
+      method: 'POST',
+      body: { playerToken: token, payload },
+    });
+    results[label] = r.status === 200 ? 'OK' : (r.data.error || r.status);
   }
 
-  await tryWrite('short_legacy_raw_norm_at', `rooms/${roomCode}/answers/0/${uid}`, {
-    raw: 'Ixion',
-    norm: 'ixion',
-    at: Date.now(),
-  });
-  await tryWrite('short_with_kind', `rooms/${roomCode}/answers/0/${uid}`, {
-    kind: 'short',
-    raw: 'Ixion',
-    norm: 'ixion',
-    at: Date.now(),
-  });
-  await tryWrite('mc_choiceStr', `rooms/${roomCode}/answers/7/${uid}`, {
-    kind: 'mc',
-    choiceStr: '2',
-    raw: 'Aphrodite',
-    norm: 'aphrodite',
-    at: Date.now(),
-  });
-  await tryWrite('mc_array_only', `rooms/${roomCode}/answers/7/${uid}b`, {
-    kind: 'mc',
-    raw: [2],
-    norm: [2],
-    at: Date.now(),
-  });
-  await tryWrite('cloud_words', `rooms/${roomCode}/answers/9/${uid}`, {
-    kind: 'cloud',
-    words: { 0: { raw: 'wrath', norm: 'wrath' }, 1: { raw: 'pride', norm: 'pride' } },
-    raw: 'wrath, pride',
-    norm: 'wrath pride',
-    at: Date.now(),
-  });
-  await tryWrite('players', `rooms/${roomCode}/players/${uid}`, {
-    nick: 'TestNick',
-    joinedAt: Date.now(),
-  });
-  // host-style meta patch with questionOpenedAt — use host page's auth instead
-  results.note = 'questionOpenedAt tested via host next already';
+  await tryAnswer('mc_choiceStr', { kind: 'mc', choiceStr: '2', raw: 'Aphrodite' });
+  await tryAnswer('short_needs_reveal_block', { kind: 'short', raw: 'Ixion' });
 
-  // wipe with this uid should FAIL (not host)
-  try {
-    await remove(ref(database, `rooms/${roomCode}`));
-    results.wipe_as_player = 'OK (unexpected)';
-  } catch (e) {
-    results.wipe_as_player = e.code || e.message;
-  }
-  return results;
-}, room);
+  const noToken = await api(base, '/api/rooms/' + room + '/answer', {
+    method: 'POST',
+    body: { payload: { kind: 'mc', choiceStr: '1' } },
+  });
+  results.answer_without_token = noToken.status === 200 ? 'OK (unexpected)' : (noToken.data.error || noToken.status);
 
-console.log(JSON.stringify(probes, null, 2));
+  const hostState = await fetch(base + '/api/host/sessions/' + room);
+  results.host_state_unauth = hostState.status;
 
-// wipe as host
-await page.click('#endBtn');
-await sleep(1500);
-await browser.close();
-server.kill('SIGTERM');
+  const endUnauth = await api(base, '/api/host/sessions/' + room + '/end', {
+    method: 'POST',
+    body: {},
+  });
+  results.end_as_student = endUnauth.status;
+
+  console.log(JSON.stringify(results, null, 2));
+  if (results.mc_choiceStr !== 'OK') throw new Error('MC answer should be accepted');
+  if (results.answer_without_token === 'OK (unexpected)') throw new Error('answer without token must fail');
+  if (results.host_state_unauth !== 401) throw new Error('host state must be protected');
+  if (results.end_as_student !== 401) throw new Error('students must not end sessions');
+
+  await api(base, '/api/host/sessions/' + room + '/end', {
+    method: 'POST',
+    headers: hdr,
+    body: { hostToken: created.data.hostToken },
+  });
+  console.log('ANSWERS_API_PASS');
+} catch (e) {
+  failed = true;
+  console.error('ANSWERS_API_FAIL', e);
+} finally {
+  await app.stop();
+}
+process.exit(failed ? 1 : 0);

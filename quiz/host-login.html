@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sphinx — presenter sign-in · AMNE 151</title>
+  <link rel="stylesheet" href="quiz.css?v=20261220">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <p class="course">UBC AMNE 151 · Presenter</p>
+    <h1>The Sphinx asks…</h1>
+    <p class="sub">Host tools stay locked</p>
+  </header>
+  <main id="main" class="wrap">
+    <section class="panel">
+      <p class="scroll speech">Enter the presenter secret to open a live room, the attendance scorebook, or self-study unlocks.</p>
+      <form id="loginForm">
+        <label class="q-label" for="secretInput">Presenter secret</label>
+        <input type="password" id="secretInput" autocomplete="current-password" required>
+        <div class="nav">
+          <button type="submit" class="btn primary" id="loginBtn">Unlock presenter tools</button>
+        </div>
+      </form>
+      <p class="notice warn hidden" id="loginError" role="alert"></p>
+      <p class="hint"><a href="../index.html">Back to the Oracle</a></p>
+    </section>
+  </main>
+  <footer class="foot">AMNE 151 · presenter</footer>
+  <script>
+    (function () {
+      var form = document.getElementById('loginForm');
+      var err = document.getElementById('loginError');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        err.classList.add('hidden');
+        fetch('/api/host/login', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({ secret: document.getElementById('secretInput').value })
+        }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+          .then(function (res) {
+            if (!res.ok) throw new Error(res.data.error || 'Could not sign in');
+            var next = new URLSearchParams(location.search).get('next');
+            location.href = next && next.charAt(0) === '/' ? next : 'host.html';
+          })
+          .catch(function (ex) {
+            err.textContent = ex.message || String(ex);
+            err.classList.remove('hidden');
+          });
+      });
+    })();
+  </script>
+</body>
+</html>

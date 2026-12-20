@@ -8,20 +8,15 @@ import { setTimeout as sleep } from 'timers/promises';
 import assert from 'assert';
 import path from 'path';
 import fs from 'fs';
-import { fileURLToPath, pathToFileURL } from 'url';
-import { createRequire } from 'module';
+import { fileURLToPath } from 'url';
+import { loadPlaywright } from './helpers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..', '..');
-const shotsDir = '/workspace/AMNE151/quiz-shots';
+const shotsDir = '/tmp/amne151-quiz-shots';
 fs.mkdirSync(shotsDir, { recursive: true });
 
-let playwright;
-try {
-  playwright = await import(pathToFileURL('/tmp/node_modules/playwright/index.mjs').href);
-} catch {
-  playwright = createRequire('/tmp/package.json')('playwright');
-}
+const playwright = await loadPlaywright();
 
 async function checkAndNext(page) {
   if (await page.isVisible('#checkBtn')) {
