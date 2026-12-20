@@ -128,6 +128,76 @@ try {
   const studentCsv = await fetch(base + '/api/host/scorebook.csv?section=1');
   assert.equal(studentCsv.status, 401);
 
+  const created = await api(base, '/api/host/sessions', {
+    method: 'POST',
+    headers: hdr,
+    body: { sectionId: 2, weekNumber: 3, quizId: 'lecture-review-1' },
+  });
+  assert.equal(created.status, 200, JSON.stringify(created.data));
+  const room = created.data.roomCode;
+
+  const missingToken = await api(base, '/api/host/sessions/' + room + '/meta', {
+    method: 'POST',
+    headers: hdr,
+    body: { patch: { revealed: true } },
+  });
+  assert.equal(missingToken.status, 403, 'missing hostToken must be rejected');
+
+  const blankToken = await api(base, '/api/host/sessions/' + room + '/end', {
+    method: 'POST',
+    headers: hdr,
+    body: { hostToken: '   ' },
+  });
+  assert.equal(blankToken.status, 403, 'blank hostToken must be rejected');
+
+  const wrongToken = await api(base, '/api/host/sessions/' + room + '/end', {
+    method: 'POST',
+    headers: hdr,
+    body: { hostToken: 'not-the-room-token' },
+  });
+  assert.equal(wrongToken.status, 403, 'mismatched hostToken must be rejected');
+
+  const noCsrf = await fetch(base + '/api/host/sessions', {
+    method: 'POST',
+    headers: { cookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ sectionId: 3, weekNumber: 3, quizId: 'lecture-review-1' }),
+  });
+  assert.equal(noCsrf.status, 403, 'POST without Origin/Sec-Fetch-Site/marker must be rejected');
+
+  const staticQuiz = await fetch(base + '/quiz/quizzes/lecture-review-1.json');
+  assert.equal(staticQuiz.status, 404, 'static quiz JSON must not be served');
+
+  const publicQuiz = await api(base, '/api/quizzes/lecture-review-1');
+  assert.equal(publicQuiz.status, 200);
+  assert.equal(publicQuiz.data.id, 'lecture-review-1');
+
+  const lockedQuiz = await api(base, '/api/self-study/quiz?quiz=lecture-review-3-mc&section=2&week=5');
+  assert.equal(lockedQuiz.status, 403, 'locked weekly quiz JSON must be refused');
+
+  await api(base, '/api/host/self-study', {
+    method: 'POST',
+    headers: hdr,
+    body: { sectionId: 2, weekNumber: 5, quizId: 'lecture-review-3-mc', unlocked: true },
+  });
+  const unlockedQuiz = await api(base, '/api/self-study/quiz?quiz=lecture-review-3-mc&section=2&week=5');
+  assert.equal(unlockedQuiz.status, 200);
+  assert.equal(unlockedQuiz.data.id, 'lecture-review-3-mc');
+
+  const join = await api(base, '/api/rooms/' + room + '/join', {
+    method: 'POST',
+    body: { name: 'Live Quiz Reader' },
+  });
+  const liveQuiz = await api(base, '/api/rooms/' + room + '/quiz?token=' + encodeURIComponent(join.data.playerToken));
+  assert.equal(liveQuiz.status, 200);
+  assert.equal(liveQuiz.data.id, 'lecture-review-1');
+
+  const ended = await api(base, '/api/host/sessions/' + room + '/end', {
+    method: 'POST',
+    headers: hdr,
+    body: { hostToken: created.data.hostToken },
+  });
+  assert.equal(ended.status, 200);
+
   console.log('API_TERM2_PASS');
 } catch (err) {
   console.error('API_TERM2_FAIL', err);

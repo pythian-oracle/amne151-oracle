@@ -20,6 +20,7 @@ import {
   hostState,
   joinSession,
   patchSession,
+  playQuiz,
   playState,
   publicRoom,
   submitAnswer,
@@ -68,6 +69,7 @@ const BLOCKED_PREFIXES = [
   "/package-lock.json",
   "/server.js",
   "/cursor-app.json",
+  "/quiz/quizzes/",
 ];
 
 function send(res, status, body, headers = {}) {
@@ -208,6 +210,20 @@ async function handleApi(req, res, url) {
     return json(res, 200, { allowed, gated: true });
   }
 
+  const publicQuizMatch = pathname.match(/^\/api\/quizzes\/([a-zA-Z0-9._-]{1,80})$/);
+  if (publicQuizMatch && method === "GET") {
+    return json(res, 200, await loadQuiz(publicQuizMatch[1]));
+  }
+
+  if (pathname === "/api/self-study/quiz" && method === "GET") {
+    const quizId = searchParams.get("quiz") || "";
+    const sectionId = searchParams.get("section");
+    const week = searchParams.get("week");
+    const allowed = await isSelfStudyUnlocked(quizId, sectionId, week);
+    if (!allowed) return json(res, 403, { error: "This week’s self-study is locked until the live session ends or your presenter unlocks it." });
+    return json(res, 200, await loadQuiz(quizId));
+  }
+
   const roomMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})$/);
   if (roomMatch && method === "GET") {
     return json(res, 200, await publicRoom(roomMatch[1]));
@@ -226,6 +242,12 @@ async function handleApi(req, res, url) {
   if (playMatch && method === "GET") {
     const token = searchParams.get("token") || "";
     return json(res, 200, await playState(playMatch[1], token));
+  }
+
+  const roomQuizMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/quiz$/);
+  if (roomQuizMatch && method === "GET") {
+    const token = searchParams.get("token") || "";
+    return json(res, 200, await playQuiz(roomQuizMatch[1], token));
   }
 
   const answerMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})\/answer$/);

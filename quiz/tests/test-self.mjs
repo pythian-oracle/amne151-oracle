@@ -3,13 +3,11 @@
  * Paris mc, Ixion, Chiron, Schliemann open, Judgement open,
  * Hard Mode gate, Earth-born multi-MC, Atreus/Troy/Argives multi, cloud.
  */
-import { spawn } from 'child_process';
-import { setTimeout as sleep } from 'timers/promises';
 import assert from 'assert';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { loadPlaywright } from './helpers.mjs';
+import { loadPlaywright, startServer } from './helpers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..', '..');
@@ -63,13 +61,12 @@ async function finishAfterGateNormal(page) {
   await checkAndNext(page);
 }
 
-const server = spawn('python3', ['-m', 'http.server', '8765'], { cwd: root, stdio: 'ignore' });
-await sleep(700);
+const app = await startServer(8765);
 const browser = await playwright.chromium.launch({ headless: true });
 const page = await browser.newPage();
 
 try {
-  await page.goto('http://127.0.0.1:8765/quiz/self.html?quiz=lecture-review-1', { waitUntil: 'networkidle' });
+  await page.goto(app.base + '/quiz/self.html?quiz=lecture-review-1', { waitUntil: 'networkidle' });
   await page.waitForSelector('#startBtn:not([disabled])', { timeout: 10000 });
   assert.strictEqual(await page.locator('#hardModeSelf').count(), 0, 'hardModeSelf toggle must be removed');
   await page.click('#startBtn');
@@ -96,17 +93,16 @@ try {
   console.log('SHOT: self-review.png');
 } finally {
   await browser.close();
-  server.kill('SIGTERM');
+  await app.stop();
 }
 
 // ---- Hard Mode branch (b) — single textarea ----
 {
   const browser2 = await playwright.chromium.launch({ headless: true });
   const page2 = await browser2.newPage();
-  const server2 = spawn('python3', ['-m', 'http.server', '8766'], { cwd: root, stdio: 'ignore' });
-  await sleep(600);
+  const app2 = await startServer(8766);
   try {
-    await page2.goto('http://127.0.0.1:8766/quiz/self.html?quiz=lecture-review-1', { waitUntil: 'networkidle' });
+    await page2.goto(app2.base + '/quiz/self.html?quiz=lecture-review-1', { waitUntil: 'networkidle' });
     await page2.waitForSelector('#startBtn:not([disabled])', { timeout: 10000 });
     await page2.click('#startBtn');
 
@@ -166,6 +162,6 @@ try {
     console.log('self-quiz hard-mode branch(b) E2E: OK');
   } finally {
     await browser2.close();
-    server2.kill('SIGTERM');
+    await app2.stop();
   }
 }

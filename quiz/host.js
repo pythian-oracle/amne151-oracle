@@ -45,10 +45,10 @@
     return u.href;
   }
 
-  function hostUrlFor(code, token) {
+  function hostUrlFor(code) {
     var u = new URL('host.html', location.href);
     u.searchParams.set('room', code);
-    u.searchParams.set('host', token);
+    u.searchParams.delete('host');
     return u.href;
   }
 
@@ -520,9 +520,7 @@
     $('roomCodeDisplay').textContent = code;
     $('joinUrl').textContent = joinUrlFor(code);
     renderQr(joinUrlFor(code));
-    if (location.search.indexOf('host=') === -1) {
-      history.replaceState(null, '', hostUrlFor(code, token));
-    }
+    history.replaceState(null, '', hostUrlFor(code));
   }
 
   function chooseHardModeGate(enableHard) {
@@ -734,13 +732,16 @@
   function resumeIfPossible() {
     var params = new URLSearchParams(location.search);
     var code = (params.get('room') || '').toUpperCase();
-    var token = params.get('host') || '';
     var saved = loadSession();
+    var token = saved && saved.hostToken ? saved.hostToken : '';
     if (!code && saved) {
       code = saved.room;
-      token = saved.hostToken;
     }
+    if (saved && saved.room && code && saved.room !== code) token = '';
     if (!code || !token) return;
+    if (params.get('host')) {
+      history.replaceState(null, '', hostUrlFor(code));
+    }
     hostToken = token;
     SphinxApi.api('/api/host/sessions/' + encodeURIComponent(code))
       .then(function (state) {

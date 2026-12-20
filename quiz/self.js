@@ -74,7 +74,12 @@
         });
     }
     return gate.then(function () {
-      return fetch('quizzes/' + encodeURIComponent(quizId) + '.json', { cache: 'no-store' })
+      var url = weeklyMode
+        ? ('/api/self-study/quiz?quiz=' + encodeURIComponent(quizId) +
+          (sectionParam ? '&section=' + encodeURIComponent(sectionParam) : '') +
+          (weekParam ? '&week=' + encodeURIComponent(weekParam) : ''))
+        : ('/api/quizzes/' + encodeURIComponent(quizId));
+      return fetch(url, { cache: 'no-store' })
         .then(function (r) {
           if (!r.ok) throw new Error('Could not load quiz “' + quizId + '” (' + r.status + ').');
           return r.json();

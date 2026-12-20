@@ -31,6 +31,14 @@
   <footer class="foot">AMNE 151 · presenter</footer>
   <script>
     (function () {
+      function safeNext(next) {
+        var fallback = 'host.html';
+        if (!next) return fallback;
+        if (next.charAt(0) !== '/' || next.charAt(1) === '/' || next.charAt(1) === '\\') return fallback;
+        if (next.indexOf('\\') !== -1 || next.indexOf('://') !== -1) return fallback;
+        if (!/^\/quiz\/(host|scorebook)\.html(?:\?[A-Za-z0-9._~=&%-]*)?$/.test(next)) return fallback;
+        return next;
+      }
       var form = document.getElementById('loginForm');
       var err = document.getElementById('loginError');
       form.addEventListener('submit', function (e) {
@@ -38,14 +46,13 @@
         err.classList.add('hidden');
         fetch('/api/host/login', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', 'x-sphinx-request': '1' },
           credentials: 'same-origin',
           body: JSON.stringify({ secret: document.getElementById('secretInput').value })
         }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
           .then(function (res) {
             if (!res.ok) throw new Error(res.data.error || 'Could not sign in');
-            var next = new URLSearchParams(location.search).get('next');
-            location.href = next && next.charAt(0) === '/' ? next : 'host.html';
+            location.href = safeNext(new URLSearchParams(location.search).get('next'));
           })
           .catch(function (ex) {
             err.textContent = ex.message || String(ex);

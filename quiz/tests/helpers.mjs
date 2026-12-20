@@ -67,6 +67,7 @@ export async function api(base, pathname, opts = {}) {
   const headers = Object.assign({
     origin: base,
     'content-type': 'application/json',
+    'x-sphinx-request': '1',
   }, opts.headers || {});
   const res = await fetch(base + pathname, {
     method: opts.method || 'GET',

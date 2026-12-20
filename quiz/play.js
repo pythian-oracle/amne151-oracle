@@ -25,10 +25,11 @@
   function tokenKey(code) { return 'sphinx-player-' + code; }
 
   function loadQuiz(id) {
-    return fetch('quizzes/' + encodeURIComponent(id) + '.json', { cache: 'no-store' })
-      .then(function (r) {
-        if (!r.ok) throw new Error('Quiz file missing: ' + id);
-        return r.json();
+    if (!roomCode || !playerToken) return Promise.reject(new Error('Join the room first.'));
+    return SphinxApi.api('/api/rooms/' + encodeURIComponent(roomCode) + '/quiz?token=' + encodeURIComponent(playerToken))
+      .then(function (data) {
+        if (id && data && data.id && data.id !== id) throw new Error('Quiz file missing: ' + id);
+        return data;
       });
   }
 
@@ -442,7 +443,10 @@
     }
     answersTree = merged;
     var meta = state.meta;
-    if (!quiz || quiz.id !== state.quizId) {
+    if (state.quiz) {
+      quiz = state.quiz;
+      onMeta(meta);
+    } else if (!quiz || quiz.id !== state.quizId) {
       loadQuiz(state.quizId).then(function (data) {
         quiz = data;
         onMeta(meta);

@@ -4,7 +4,10 @@
 
   function api(path, opts) {
     opts = opts || {};
-    var headers = Object.assign({ 'content-type': 'application/json' }, opts.headers || {});
+    var headers = Object.assign({
+      'content-type': 'application/json',
+      'x-sphinx-request': '1'
+    }, opts.headers || {});
     return fetch(path, {
       method: opts.method || 'GET',
       headers: headers,

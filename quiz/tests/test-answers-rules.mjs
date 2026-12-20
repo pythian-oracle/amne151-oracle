@@ -52,11 +52,19 @@ try {
   });
   results.end_as_student = endUnauth.status;
 
+  const endNoRoomToken = await api(base, '/api/host/sessions/' + room + '/end', {
+    method: 'POST',
+    headers: hdr,
+    body: {},
+  });
+  results.end_without_host_token = endNoRoomToken.status;
+
   console.log(JSON.stringify(results, null, 2));
   if (results.mc_choiceStr !== 'OK') throw new Error('MC answer should be accepted');
   if (results.answer_without_token === 'OK (unexpected)') throw new Error('answer without token must fail');
   if (results.host_state_unauth !== 401) throw new Error('host state must be protected');
   if (results.end_as_student !== 401) throw new Error('students must not end sessions');
+  if (results.end_without_host_token !== 403) throw new Error('host end without room token must fail');
 
   await api(base, '/api/host/sessions/' + room + '/end', {
     method: 'POST',
