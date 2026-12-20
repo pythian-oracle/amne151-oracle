@@ -7,7 +7,7 @@ import assert from 'assert';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { loadPlaywright, startServer } from './helpers.mjs';
+import { loadPlaywright, startServer, api, hostLogin, hostHeaders } from './helpers.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..', '..');
@@ -67,8 +67,9 @@ const page = await browser.newPage();
 
 try {
   await page.goto(app.base + '/quiz/self.html?quiz=lecture-review-1', { waitUntil: 'networkidle' });
-  await page.waitForSelector('#startBtn:not([disabled])', { timeout: 10000 });
+  await page.waitForSelector('#startBtn:not(.hidden):not([disabled])', { timeout: 10000 });
   assert.strictEqual(await page.locator('#hardModeSelf').count(), 0, 'hardModeSelf toggle must be removed');
+  assert.strictEqual(await page.locator('#quizSelect, select').count(), 0, 'self-study page must not offer a quiz dropdown');
   await page.click('#startBtn');
 
   await answerThroughPreGate(page);
@@ -103,7 +104,7 @@ try {
   const app2 = await startServer(8766);
   try {
     await page2.goto(app2.base + '/quiz/self.html?quiz=lecture-review-1', { waitUntil: 'networkidle' });
-    await page2.waitForSelector('#startBtn:not([disabled])', { timeout: 10000 });
+    await page2.waitForSelector('#startBtn:not(.hidden):not([disabled])', { timeout: 10000 });
     await page2.click('#startBtn');
 
     await answerThroughPreGate(page2);
@@ -163,5 +164,53 @@ try {
   } finally {
     await browser2.close();
     await app2.stop();
+  }
+}
+
+// ---- Weekly self-study picker shows only unlocked quizzes ----
+{
+  const browser3 = await playwright.chromium.launch({ headless: true });
+  const page3 = await browser3.newPage();
+  const app3 = await startServer(8768);
+  try {
+    await page3.goto(app3.base + '/quiz/self.html', { waitUntil: 'networkidle' });
+    await page3.waitForSelector('#unlockEmpty', { timeout: 10000 });
+    assert.strictEqual(await page3.locator('#quizSelect, select').count(), 0, 'weekly picker must not use a dropdown');
+    assert.ok(/No self-study quizzes are unlocked yet/i.test(await page3.textContent('#unlockCatalog')));
+    assert.ok(await page3.locator('#startBtn').isHidden(), 'Begin stays hidden until an unlocked quiz is opened');
+
+    await page3.goto(app3.base + '/quiz/self.html?quiz=lecture-review-1&weekly=1&week=1&section=1', { waitUntil: 'networkidle' });
+    await page3.waitForSelector('#loadError:not(.hidden)', { timeout: 10000 });
+    assert.ok(/locked/i.test(await page3.textContent('#loadError')));
+    assert.ok(await page3.locator('#startBtn').isHidden());
+
+    const cookie = await hostLogin(app3.base);
+    const hdr = hostHeaders(cookie);
+    const assigned = await api(app3.base, '/api/host/weeks/1', {
+      method: 'POST',
+      headers: hdr,
+      body: { quizId: 'lecture-review-1' },
+    });
+    assert.equal(assigned.status, 200, JSON.stringify(assigned.data));
+    const unlocked = await api(app3.base, '/api/host/self-study', {
+      method: 'POST',
+      headers: hdr,
+      body: { sectionId: 1, weekNumber: 1, quizId: 'lecture-review-1', unlocked: true },
+    });
+    assert.equal(unlocked.status, 200, JSON.stringify(unlocked.data));
+
+    await page3.goto(app3.base + '/quiz/self.html', { waitUntil: 'networkidle' });
+    await page3.waitForSelector('#unlockCatalog a', { timeout: 10000 });
+    const href = await page3.getAttribute('#unlockCatalog a', 'href');
+    assert.ok(/quiz=lecture-review-1/.test(href) && /weekly=1/.test(href) && /week=1/.test(href) && /section=1/.test(href), href);
+    assert.strictEqual(await page3.locator('#unlockCatalog a').count(), 1);
+
+    await page3.goto(app3.base + '/quiz/self.html?quiz=lecture-review-1&weekly=1&week=1&section=1', { waitUntil: 'networkidle' });
+    await page3.waitForSelector('#startBtn:not(.hidden):not([disabled])', { timeout: 10000 });
+    assert.ok(/lecture-review-1|Heroes|Iliad/i.test(await page3.textContent('#quizMeta')));
+    console.log('weekly self-study unlock picker: OK');
+  } finally {
+    await browser3.close();
+    await app3.stop();
   }
 }
