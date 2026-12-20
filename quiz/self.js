@@ -300,12 +300,31 @@
     history[idx] = entry;
   }
 
+  function gradeOnServer(answerPayload) {
+    return fetch('/api/self-study/grade', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-sphinx-request': '1' },
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        quizId: quizId,
+        index: idx,
+        weekly: weeklyMode,
+        section: sectionParam,
+        week: weekParam,
+        answer: answerPayload
+      })
+    }).then(function (r) {
+      return r.json().then(function (data) {
+        if (!r.ok) throw new Error((data && data.error) || 'Could not check that answer.');
+        return data;
+      });
+    });
+  }
+
   function check() {
     var q = current();
     var k = kind(q);
-    var m, g, html, i, opts, sel, cor, words, yourText, mark, correctHtml, note;
-
-    note = q.revealNote || '';
+    var html, i, opts, sel, cor, words, yourText, mark, correctHtml, note, payload;
 
     if (k === 'mc') {
       opts = q.options || [];
@@ -317,9 +336,7 @@
           show(feedback);
           return;
         }
-        g = QuizNormalize.gradeHardModeMc(entries, q);
-        sel = g.mapped.matched;
-        yourText = entries.join(', ');
+        payload = { hardMode: true, raw: entries.join(', ') };
       } else {
         sel = selectedMc();
         if (!sel.length) {
@@ -328,46 +345,9 @@
           show(feedback);
           return;
         }
-        g = QuizNormalize.gradeMc(sel, q.correct || [], !!q.multi);
-        yourText = sel.map(function (ix) { return opts[ix] || String(ix); }).join(', ');
+        payload = { choices: sel };
       }
-      scored += 1;
-      if (g.exact) score += 1;
-      cor = g.correct;
-      mark = g.exact ? 'correct' : (g.partial ? 'partial' : 'incorrect');
-      correctHtml = '<ul class="rq-opts">';
-      for (i = 0; i < opts.length; i++) {
-        correctHtml += '<li class="' +
-          (cor.indexOf(i) !== -1 ? 'is-correct' : '') +
-          (sel.indexOf(i) !== -1 ? ' is-yours' : '') +
-          '">' + escapeHtml(opts[i]) +
-          (cor.indexOf(i) !== -1 ? ' ✓' : '') +
-          (sel.indexOf(i) !== -1 && cor.indexOf(i) === -1 ? ' (yours)' : '') +
-          '</li>';
-      }
-      correctHtml += '</ul>';
-      if (hardMode) {
-        html = '<span class="tag">' + (g.exact ? 'Correct' : (g.partial ? 'Partly right' : 'Not quite')) + '</span>' +
-          '<p class="rq-you">You typed: <mark class="' + (g.exact ? 'ok' : (g.partial ? 'partial' : 'bad')) + '">' +
-          escapeHtml(yourText) + '</mark></p>' + correctHtml;
-      } else {
-        html = '<span class="tag">' + (g.exact ? 'Correct' : (g.partial ? 'Partly right' : 'Not quite')) + '</span>' + correctHtml;
-      }
-      if (note) html += '<p class="hint">' + escapeHtml(note) + '</p>';
-      feedback.className = 'feedback ' + (g.exact ? 'correct' : 'incorrect');
-      feedback.innerHTML = html;
-      show(feedback);
-      Array.prototype.forEach.call(mcBox.querySelectorAll('input'), function (inp) { inp.disabled = true; });
-      Array.prototype.forEach.call(($('hardMcBox') || document).querySelectorAll('input, textarea'), function (inp) { inp.disabled = true; });
-      pushHistory({
-        kind: k, prompt: q.prompt, section: q.section || '',
-        yourText: yourText, mark: mark, correctHtml: correctHtml, note: note
-      });
-      finishCheck();
-      return;
-    }
-
-    if (k === 'cloud') {
+    } else if (k === 'cloud') {
       words = cloudWords();
       if (!words.length) {
         feedback.className = 'feedback incorrect';
@@ -375,89 +355,117 @@
         show(feedback);
         return;
       }
-      yourText = words.join(' · ');
-      correctHtml = q.modelAnswer
-        ? '<p class="rq-primary" style="font-weight:normal">' + escapeHtml(q.modelAnswer) + '</p>'
-        : '<p class="hint">No single correct answer.</p>';
-      mark = 'none';
-      feedback.className = 'feedback';
-      feedback.innerHTML =
-        '<span class="tag">Your words</span>' +
-        '<p style="margin:.4rem 0 0">' + escapeHtml(yourText) + '</p>' +
-        (q.modelAnswer ? '<p class="hint" style="margin:.6rem 0 0"><strong>Notes:</strong> ' + escapeHtml(q.modelAnswer) + '</p>' : '') +
-        (note ? '<p class="hint">' + escapeHtml(note) + '</p>' : '');
-      show(feedback);
-      pushHistory({
-        kind: k, prompt: q.prompt, section: q.section || '',
-        yourText: yourText, mark: mark, correctHtml: correctHtml, note: note
-      });
-      finishCheck();
-      return;
-    }
-
-    if (k === 'open') {
-      var rawOpen = answerLong.value;
-      if (!String(rawOpen).trim()) {
+      payload = { raw: words.join(' · ') };
+    } else if (k === 'open') {
+      if (!String(answerLong.value).trim()) {
         feedback.className = 'feedback incorrect';
         feedback.innerHTML = '<span class="tag">Empty.</span> The Sphinx waits for a word.';
         show(feedback);
         return;
       }
-      yourText = String(rawOpen).trim();
-      correctHtml = '<p class="rq-primary" style="font-weight:normal">' + escapeHtml(q.modelAnswer || '—') + '</p>';
-      mark = 'none';
-      feedback.className = 'feedback';
-      feedback.innerHTML =
-        '<span class="tag">Model answer</span>' +
-        '<p style="margin:.4rem 0 0">' + escapeHtml(q.modelAnswer || '') + '</p>' +
-        (note ? '<p class="hint" style="margin:.5rem 0 0">' + escapeHtml(note) + '</p>' : '');
-      show(feedback);
+      payload = { raw: String(answerLong.value).trim() };
+    } else {
+      if (!String(answer.value).trim()) {
+        feedback.className = 'feedback incorrect';
+        feedback.innerHTML = '<span class="tag">Empty.</span> The Sphinx waits for a word.';
+        show(feedback);
+        return;
+      }
+      payload = { raw: String(answer.value).trim() };
+    }
+
+    checkBtn.disabled = true;
+    gradeOnServer(payload).then(function (g) {
+      note = g.revealNote || '';
+      yourText = g.yourText || '';
+      if (k === 'mc') {
+        scored += 1;
+        if (g.exact) score += 1;
+        sel = g.selected || [];
+        cor = g.correct || [];
+        opts = g.options || q.options || [];
+        mark = g.exact ? 'correct' : (g.partial ? 'partial' : 'incorrect');
+        correctHtml = '<ul class="rq-opts">';
+        for (i = 0; i < opts.length; i++) {
+          correctHtml += '<li class="' +
+            (cor.indexOf(i) !== -1 ? 'is-correct' : '') +
+            (sel.indexOf(i) !== -1 ? ' is-yours' : '') +
+            '">' + escapeHtml(typeof opts[i] === 'object' ? (opts[i].text || opts[i].label || '') : opts[i]) +
+            (cor.indexOf(i) !== -1 ? ' ✓' : '') +
+            (sel.indexOf(i) !== -1 && cor.indexOf(i) === -1 ? ' (yours)' : '') +
+            '</li>';
+        }
+        correctHtml += '</ul>';
+        if (hardMode) {
+          html = '<span class="tag">' + (g.exact ? 'Correct' : (g.partial ? 'Partly right' : 'Not quite')) + '</span>' +
+            '<p class="rq-you">You typed: <mark class="' + (g.exact ? 'ok' : (g.partial ? 'partial' : 'bad')) + '">' +
+            escapeHtml(yourText) + '</mark></p>' + correctHtml;
+        } else {
+          html = '<span class="tag">' + (g.exact ? 'Correct' : (g.partial ? 'Partly right' : 'Not quite')) + '</span>' + correctHtml;
+        }
+        if (note) html += '<p class="hint">' + escapeHtml(note) + '</p>';
+        feedback.className = 'feedback ' + (g.exact ? 'correct' : 'incorrect');
+        feedback.innerHTML = html;
+        show(feedback);
+        Array.prototype.forEach.call(mcBox.querySelectorAll('input'), function (inp) { inp.disabled = true; });
+        Array.prototype.forEach.call(($('hardMcBox') || document).querySelectorAll('input, textarea'), function (inp) { inp.disabled = true; });
+      } else if (k === 'cloud') {
+        correctHtml = g.modelAnswer
+          ? '<p class="rq-primary" style="font-weight:normal">' + escapeHtml(g.modelAnswer) + '</p>'
+          : '<p class="hint">No single correct answer.</p>';
+        mark = 'none';
+        feedback.className = 'feedback';
+        feedback.innerHTML =
+          '<span class="tag">Your words</span>' +
+          '<p style="margin:.4rem 0 0">' + escapeHtml(yourText) + '</p>' +
+          (g.modelAnswer ? '<p class="hint" style="margin:.6rem 0 0"><strong>Notes:</strong> ' + escapeHtml(g.modelAnswer) + '</p>' : '') +
+          (note ? '<p class="hint">' + escapeHtml(note) + '</p>' : '');
+        show(feedback);
+      } else if (k === 'open') {
+        correctHtml = '<p class="rq-primary" style="font-weight:normal">' + escapeHtml(g.modelAnswer || '—') + '</p>';
+        mark = 'none';
+        feedback.className = 'feedback';
+        feedback.innerHTML =
+          '<span class="tag">Model answer</span>' +
+          '<p style="margin:.4rem 0 0">' + escapeHtml(g.modelAnswer || '') + '</p>' +
+          (note ? '<p class="hint" style="margin:.5rem 0 0">' + escapeHtml(note) + '</p>' : '');
+        show(feedback);
+      } else {
+        scored += 1;
+        if (g.ok) score += 1;
+        mark = g.ok ? 'correct' : 'incorrect';
+        var accepted = g.accepted || [];
+        correctHtml = accepted.length
+          ? ('<p class="rq-primary">' + escapeHtml(accepted[0]) + '</p>' +
+            (accepted.length > 1
+              ? '<p class="rq-variants">Also accepted: ' + escapeHtml(accepted.slice(1).join(', ')) + '</p>'
+              : ''))
+          : '<p class="hint">—</p>';
+        feedback.className = 'feedback ' + (g.ok ? 'correct' : 'incorrect');
+        if (g.ok) {
+          feedback.innerHTML =
+            '<span class="tag">Correct</span>' +
+            '<p style="margin:.4rem 0 0">Accepted as <strong>' + escapeHtml(g.matched) + '</strong>.</p>';
+        } else {
+          feedback.innerHTML =
+            '<span class="tag">Not quite</span>' +
+            '<p style="margin:.4rem 0 0">Accepted answers include: <strong>' +
+            escapeHtml(accepted.join(', ')) + '</strong>.</p>' +
+            (note ? '<p class="hint" style="margin:.5rem 0 0">' + escapeHtml(note) + '</p>' : '');
+        }
+        show(feedback);
+      }
       pushHistory({
         kind: k, prompt: q.prompt, section: q.section || '',
         yourText: yourText, mark: mark, correctHtml: correctHtml, note: note
       });
       finishCheck();
-      return;
-    }
-
-    // short (and legacy type)
-    var raw = answer.value;
-    if (!String(raw).trim()) {
+    }).catch(function (err) {
+      checkBtn.disabled = false;
       feedback.className = 'feedback incorrect';
-      feedback.innerHTML = '<span class="tag">Empty.</span> The Sphinx waits for a word.';
+      feedback.innerHTML = '<span class="tag">Could not check.</span> ' + escapeHtml(err.message || String(err));
       show(feedback);
-      return;
-    }
-    m = QuizNormalize.matchesAccepted(raw, q.accepted || []);
-    scored += 1;
-    if (m.ok) score += 1;
-    yourText = String(raw).trim();
-    mark = m.ok ? 'correct' : 'incorrect';
-    var accepted = q.accepted || [];
-    correctHtml = accepted.length
-      ? ('<p class="rq-primary">' + escapeHtml(accepted[0]) + '</p>' +
-        (accepted.length > 1
-          ? '<p class="rq-variants">Also accepted: ' + escapeHtml(accepted.slice(1).join(', ')) + '</p>'
-          : ''))
-      : '<p class="hint">—</p>';
-    feedback.className = 'feedback ' + (m.ok ? 'correct' : 'incorrect');
-    if (m.ok) {
-      feedback.innerHTML =
-        '<span class="tag">Correct</span>' +
-        '<p style="margin:.4rem 0 0">Accepted as <strong>' + escapeHtml(m.matched) + '</strong>.</p>';
-    } else {
-      feedback.innerHTML =
-        '<span class="tag">Not quite</span>' +
-        '<p style="margin:.4rem 0 0">Accepted answers include: <strong>' +
-        escapeHtml((q.accepted || []).join(', ')) + '</strong>.</p>' +
-        (note ? '<p class="hint" style="margin:.5rem 0 0">' + escapeHtml(note) + '</p>' : '');
-    }
-    show(feedback);
-    pushHistory({
-      kind: k, prompt: q.prompt, section: q.section || '',
-      yourText: yourText, mark: mark, correctHtml: correctHtml, note: note
     });
-    finishCheck();
   }
 
   function markLabel(mark) {

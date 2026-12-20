@@ -170,6 +170,8 @@ try {
   const publicQuiz = await api(base, '/api/quizzes/lecture-review-1');
   assert.equal(publicQuiz.status, 200);
   assert.equal(publicQuiz.data.id, 'lecture-review-1');
+  assert.ok(publicQuiz.data.questions.every((q) => q.accepted == null && q.correct == null && q.modelAnswer == null && q.aliases == null),
+    'public quiz endpoint must not include answer keys');
 
   const lockedQuiz = await api(base, '/api/self-study/quiz?quiz=lecture-review-3-mc&section=2&week=5');
   assert.equal(lockedQuiz.status, 403, 'locked weekly quiz JSON must be refused');
@@ -182,6 +184,15 @@ try {
   const unlockedQuiz = await api(base, '/api/self-study/quiz?quiz=lecture-review-3-mc&section=2&week=5');
   assert.equal(unlockedQuiz.status, 200);
   assert.equal(unlockedQuiz.data.id, 'lecture-review-3-mc');
+  assert.ok(unlockedQuiz.data.questions.every((q) => q.accepted == null && q.correct == null && q.modelAnswer == null),
+    'self-study quiz payload must not include answer keys before check');
+
+  const graded = await api(base, '/api/self-study/grade', {
+    method: 'POST',
+    body: { quizId: 'lecture-review-1', index: 1, answer: { raw: 'Ixion' } },
+  });
+  assert.equal(graded.status, 200);
+  assert.equal(graded.data.ok, true);
 
   const join = await api(base, '/api/rooms/' + room + '/join', {
     method: 'POST',
@@ -190,6 +201,12 @@ try {
   const liveQuiz = await api(base, '/api/rooms/' + room + '/quiz?token=' + encodeURIComponent(join.data.playerToken));
   assert.equal(liveQuiz.status, 200);
   assert.equal(liveQuiz.data.id, 'lecture-review-1');
+  assert.ok(liveQuiz.data.questions.every((q) => q.accepted == null && q.correct == null && q.modelAnswer == null && q.aliases == null),
+    'live player quiz must not include answer keys before reveal');
+  const play = await api(base, '/api/rooms/' + room + '/play?token=' + encodeURIComponent(join.data.playerToken));
+  assert.equal(play.status, 200);
+  assert.ok((play.data.quiz.questions || []).every((q) => q.accepted == null && q.correct == null && q.modelAnswer == null),
+    'play state must not include answer keys before reveal');
 
   const ended = await api(base, '/api/host/sessions/' + room + '/end', {
     method: 'POST',

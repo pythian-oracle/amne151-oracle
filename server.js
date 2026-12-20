@@ -13,7 +13,13 @@ import {
   issueHostCookie,
   loginRateOk,
 } from "./lib/auth.js";
-import { listQuizFiles, loadQuiz, syncQuizCatalog } from "./lib/quizzes.js";
+import {
+  gradeSelfStudyAnswer,
+  listQuizFiles,
+  loadQuiz,
+  sanitizeQuizForSelfStudy,
+  syncQuizCatalog,
+} from "./lib/quizzes.js";
 import {
   createSession,
   endSession,
@@ -212,7 +218,7 @@ async function handleApi(req, res, url) {
 
   const publicQuizMatch = pathname.match(/^\/api\/quizzes\/([a-zA-Z0-9._-]{1,80})$/);
   if (publicQuizMatch && method === "GET") {
-    return json(res, 200, await loadQuiz(publicQuizMatch[1]));
+    return json(res, 200, sanitizeQuizForSelfStudy(await loadQuiz(publicQuizMatch[1])));
   }
 
   if (pathname === "/api/self-study/quiz" && method === "GET") {
@@ -221,7 +227,19 @@ async function handleApi(req, res, url) {
     const week = searchParams.get("week");
     const allowed = await isSelfStudyUnlocked(quizId, sectionId, week);
     if (!allowed) return json(res, 403, { error: "This week’s self-study is locked until the live session ends or your presenter unlocks it." });
-    return json(res, 200, await loadQuiz(quizId));
+    return json(res, 200, sanitizeQuizForSelfStudy(await loadQuiz(quizId)));
+  }
+
+  if (pathname === "/api/self-study/grade" && method === "POST") {
+    if (!requireCsrf(req, res)) return;
+    const body = await readBody(req);
+    const quizId = String(body.quizId || "");
+    if (body.weekly) {
+      const allowed = await isSelfStudyUnlocked(quizId, body.section, body.week);
+      if (!allowed) return json(res, 403, { error: "This week’s self-study is locked until the live session ends or your presenter unlocks it." });
+    }
+    const quiz = await loadQuiz(quizId);
+    return json(res, 200, gradeSelfStudyAnswer(quiz, Number(body.index), body.answer || {}));
   }
 
   const roomMatch = pathname.match(/^\/api\/rooms\/([A-Za-z0-9]{4})$/);
