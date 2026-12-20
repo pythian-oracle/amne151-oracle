@@ -1,6 +1,30 @@
 # Sphinx quiz — Term 2 setup
 
-The live quiz now runs on this site’s own server and database. Firebase is no longer used.
+The live quiz uses a Postgres-backed API. Firebase is no longer used.
+
+## Hosting split
+
+Students and the presenter open the **frontend on GitHub Pages**:
+
+`https://pythian-oracle.github.io/amne151-oracle/`
+
+That site serves the Oracle pages and the quiz HTML/JS/CSS. Quiz JSON with answer keys is **not** loaded from GitHub Pages. `quiz/play.js` and `quiz/self.js` always call the API through `quiz/api.js`.
+
+The **API and database** stay on Grok Build:
+
+`https://amne-oracle.apps.grok.bot`
+
+When the page hostname is `pythian-oracle.github.io`, `quiz/api.js` sends `/api/*` requests to that Grok Build origin. On `localhost`, `127.0.0.1`, or `amne-oracle.apps.grok.bot`, the same helper uses same-origin `/api/*`.
+
+Join links and QR codes are built with relative URLs such as `new URL("play.html", window.location.href)`, so a Pages room opens as:
+
+`https://pythian-oracle.github.io/amne151-oracle/quiz/play.html?room=XXXX`
+
+The Grok Build API allowlists `https://pythian-oracle.github.io` for CORS and CSRF. Presenter sign-in returns a signed session token; Pages stores it in `sessionStorage` and sends `Authorization: Bearer <token>` because third-party cookies are blocked. CSV export fetches the scorebook with that Bearer header and downloads a Blob.
+
+If GitHub Pages publishes the whole repository, `quiz/quizzes/*.json` would be downloadable and those files contain answer keys. Keep Pages from publishing that folder, or publish only the static frontend files the pages actually load. The Grok Build server already refuses `/quiz/quizzes/` as a static path.
+
+Student browsers must be able to call the Grok Build API. A private Grok Bot sign-in gate in front of `https://amne-oracle.apps.grok.bot` will block those cross-origin requests.
 
 ## Run locally
 

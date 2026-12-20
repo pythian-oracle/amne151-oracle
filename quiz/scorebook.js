@@ -23,7 +23,6 @@
     Array.prototype.forEach.call(box.querySelectorAll('button'), function (btn) {
       btn.addEventListener('click', function () {
         currentSection = btn.getAttribute('data-section');
-        $('csvBtn').href = '/api/host/scorebook.csv?section=' + encodeURIComponent(currentSection);
         loadScorebook();
         renderTabs(sections);
       });
@@ -153,12 +152,18 @@
     });
   }
 
+  $('csvBtn').addEventListener('click', function () {
+    SphinxApi.download(
+      '/api/host/scorebook.csv?section=' + encodeURIComponent(currentSection),
+      'amne151-scorebook.csv'
+    ).catch(function (e) { alert(e.message || e); });
+  });
+
   SphinxApi.api('/api/host/me').then(function (me) {
     if (!me.ok) {
-      location.href = 'host-login.html?next=' + encodeURIComponent('/quiz/scorebook.html');
+      location.href = 'host-login.html?next=' + encodeURIComponent('scorebook.html');
       return;
     }
-    $('csvBtn').href = '/api/host/scorebook.csv?section=all';
     return loadAll();
   }).catch(function (e) {
     alert(e.message || e);

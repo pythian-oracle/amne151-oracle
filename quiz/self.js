@@ -35,8 +35,8 @@
   function loadUnlockCatalog() {
     var box = $('unlockCatalog');
     if (!box) return Promise.resolve();
-    return fetch('/api/self-study', { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : { unlocks: [] }; })
+    return SphinxApi.api('/api/self-study')
+      .catch(function () { return { unlocks: [] }; })
       .then(function (data) {
         var unlocks = data.unlocks || [];
         if (!unlocks.length) {
@@ -62,10 +62,9 @@
   function loadQuiz() {
     var gate = Promise.resolve(true);
     if (weeklyMode) {
-      gate = fetch('/api/self-study/check?weekly=1&quiz=' + encodeURIComponent(quizId) +
+      gate = SphinxApi.api('/api/self-study/check?weekly=1&quiz=' + encodeURIComponent(quizId) +
         (sectionParam ? '&section=' + encodeURIComponent(sectionParam) : '') +
-        (weekParam ? '&week=' + encodeURIComponent(weekParam) : ''), { cache: 'no-store' })
-        .then(function (r) { return r.json(); })
+        (weekParam ? '&week=' + encodeURIComponent(weekParam) : ''))
         .then(function (data) {
           if (!data.allowed) {
             throw new Error('This week’s self-study is locked until the live session ends or your presenter unlocks it.');
@@ -79,11 +78,9 @@
           (sectionParam ? '&section=' + encodeURIComponent(sectionParam) : '') +
           (weekParam ? '&week=' + encodeURIComponent(weekParam) : ''))
         : ('/api/quizzes/' + encodeURIComponent(quizId));
-      return fetch(url, { cache: 'no-store' })
-        .then(function (r) {
-          if (!r.ok) throw new Error('Could not load quiz “' + quizId + '” (' + r.status + ').');
-          return r.json();
-        });
+      return SphinxApi.api(url).catch(function (err) {
+        throw new Error('Could not load quiz “' + quizId + '” (' + (err.status || '') + ').');
+      });
     })
       .then(function (data) {
         quiz = data;
@@ -301,23 +298,18 @@
   }
 
   function gradeOnServer(answerPayload) {
-    return fetch('/api/self-study/grade', {
+    return SphinxApi.api('/api/self-study/grade', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-sphinx-request': '1' },
-      credentials: 'same-origin',
-      body: JSON.stringify({
+      body: {
         quizId: quizId,
         index: idx,
         weekly: weeklyMode,
         section: sectionParam,
         week: weekParam,
         answer: answerPayload
-      })
-    }).then(function (r) {
-      return r.json().then(function (data) {
-        if (!r.ok) throw new Error((data && data.error) || 'Could not check that answer.');
-        return data;
-      });
+      }
+    }).catch(function (err) {
+      throw new Error((err && err.message) || 'Could not check that answer.');
     });
   }
 

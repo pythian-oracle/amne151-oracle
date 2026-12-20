@@ -7,6 +7,7 @@ const files = [
   'test-normalize.mjs',
   'test-self.mjs',
   'test-api.mjs',
+  'test-pages.mjs',
   'test-live.mjs',
   'test-hardmode-live.mjs',
   'test-wordcloud.mjs',

@@ -8,11 +8,15 @@ import {
   clearHostCookie,
   actionRateOk,
   clientIp,
+  CORS_ALLOW_HEADERS,
+  CORS_ALLOW_METHODS,
+  corsHeaders,
   csrfOk,
   hostAuthenticated,
   hostSecretConfigured,
-  issueHostCookie,
+  issueHostSession,
   loginRateOk,
+  originAllowed,
 } from "./lib/auth.js";
 import {
   gradeSelfStudyAnswer,
@@ -84,6 +88,7 @@ function send(res, status, body, headers = {}) {
   const payload = Buffer.isBuffer(body) ? body : Buffer.from(body ?? "", "utf8");
   res.writeHead(status, {
     "content-length": payload.length,
+    ...(res.corsHeaders || {}),
     ...headers,
   });
   res.end(payload);
@@ -94,6 +99,19 @@ function json(res, status, data, extra = {}) {
     "content-type": "application/json; charset=utf-8",
     "cache-control": "private, no-store",
     ...extra,
+  });
+}
+
+function handlePreflight(req, res) {
+  const origin = String(req.headers.origin || "").trim();
+  if (!originAllowed(origin)) {
+    return json(res, 403, { error: "Forbidden" });
+  }
+  send(res, 204, "", {
+    ...corsHeaders(req),
+    "Access-Control-Allow-Methods": CORS_ALLOW_METHODS,
+    "Access-Control-Allow-Headers": CORS_ALLOW_HEADERS,
+    "Access-Control-Max-Age": "600",
   });
 }
 
@@ -190,8 +208,8 @@ async function handleApi(req, res, url) {
     if (!hostSecretConfigured()) return json(res, 503, { error: "Presenter secret is not configured yet." });
     const body = await readBody(req);
     if (!checkHostSecret(body.secret)) return json(res, 401, { error: "That presenter secret did not match." });
-    const cookie = await issueHostCookie();
-    return json(res, 200, { ok: true }, { "set-cookie": cookie });
+    const session = await issueHostSession();
+    return json(res, 200, { ok: true, token: session.token }, { "set-cookie": session.cookie });
   }
 
   if (pathname === "/api/host/logout" && method === "POST") {
@@ -352,6 +370,11 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://127.0.0.1");
     if (url.pathname.startsWith("/api/")) {
+      res.corsHeaders = corsHeaders(req);
+      if ((req.method || "GET") === "OPTIONS") {
+        handlePreflight(req, res);
+        return;
+      }
       const handled = await handleApi(req, res, url);
       if (handled === false) json(res, 404, { error: "Not found" });
       return;

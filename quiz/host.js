@@ -771,7 +771,8 @@
   $('endBtn').addEventListener('click', onEnd);
   if ($('logoutBtn')) {
     $('logoutBtn').addEventListener('click', function () {
-      SphinxApi.api('/api/host/logout', { method: 'POST', body: {} }).then(function () {
+      SphinxApi.api('/api/host/logout', { method: 'POST', body: {} }).catch(function () { /* cookie may already be gone */ }).then(function () {
+        SphinxApi.clearHostToken();
         location.href = 'host.html';
       });
     });
@@ -794,7 +795,7 @@
 
   SphinxApi.api('/api/host/me').then(function (me) {
     if (!me.ok) {
-      location.href = 'host-login.html?next=' + encodeURIComponent(location.pathname + location.search);
+      location.href = 'host-login.html?next=' + encodeURIComponent('host.html' + (location.search || ''));
       return;
     }
     return SphinxApi.api('/api/host/catalog').then(function (data) {

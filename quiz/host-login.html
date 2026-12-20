@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sphinx — presenter sign-in · AMNE 151</title>
-  <link rel="stylesheet" href="quiz.css?v=20261220">
+  <link rel="stylesheet" href="quiz.css?v=20261220b">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -29,29 +29,27 @@
     </section>
   </main>
   <footer class="foot">AMNE 151 · presenter</footer>
+  <script src="api.js?v=20261220b"></script>
   <script>
     (function () {
       function safeNext(next) {
         var fallback = 'host.html';
         if (!next) return fallback;
-        if (next.charAt(0) !== '/' || next.charAt(1) === '/' || next.charAt(1) === '\\') return fallback;
-        if (next.indexOf('\\') !== -1 || next.indexOf('://') !== -1) return fallback;
-        if (!/^\/quiz\/(host|scorebook)\.html(?:\?[A-Za-z0-9._~=&%-]*)?$/.test(next)) return fallback;
-        return next;
+        if (/^(host|scorebook)\.html(?:\?[A-Za-z0-9._~=&%-]*)?$/.test(next)) return next;
+        var nested = String(next).match(/(?:^|\/)quiz\/((?:host|scorebook)\.html(?:\?[A-Za-z0-9._~=&%-]*)?)$/);
+        if (nested) return nested[1];
+        return fallback;
       }
       var form = document.getElementById('loginForm');
       var err = document.getElementById('loginError');
       form.addEventListener('submit', function (e) {
         e.preventDefault();
         err.classList.add('hidden');
-        fetch('/api/host/login', {
+        SphinxApi.api('/api/host/login', {
           method: 'POST',
-          headers: { 'content-type': 'application/json', 'x-sphinx-request': '1' },
-          credentials: 'same-origin',
-          body: JSON.stringify({ secret: document.getElementById('secretInput').value })
-        }).then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
-          .then(function (res) {
-            if (!res.ok) throw new Error(res.data.error || 'Could not sign in');
+          body: { secret: document.getElementById('secretInput').value }
+        }).then(function (data) {
+            if (data && data.token) SphinxApi.setHostToken(data.token);
             location.href = safeNext(new URLSearchParams(location.search).get('next'));
           })
           .catch(function (ex) {
