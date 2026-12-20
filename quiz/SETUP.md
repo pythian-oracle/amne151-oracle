@@ -22,7 +22,7 @@ Join links and QR codes are built with relative URLs such as `new URL("play.html
 
 The Grok Build API allowlists `https://pythian-oracle.github.io` for CORS and CSRF. Presenter sign-in returns a signed session token; Pages stores it in `sessionStorage` and sends `Authorization: Bearer <token>` because third-party cookies are blocked. CSV export fetches the scorebook with that Bearer header and downloads a Blob.
 
-If GitHub Pages publishes the whole repository, `quiz/quizzes/*.json` would be downloadable and those files contain answer keys. Keep Pages from publishing that folder, or publish only the static frontend files the pages actually load. The Grok Build server already refuses `/quiz/quizzes/` as a static path.
+If GitHub Pages publishes the whole repository, `quiz/quizzes/*.json` would be downloadable and those files contain answer keys. Keep Pages from publishing that folder, or publish only the static frontend files the pages actually load. The Grok Build server is API-only in production: it serves `/api/*` plus `GET /` and `GET /health`, and returns 404 for HTML, CSS, JS, and other static paths.
 
 Student browsers must be able to call the Grok Build API. A private Grok Bot sign-in gate in front of `https://amne-oracle.apps.grok.bot` will block those cross-origin requests.
 
@@ -33,7 +33,7 @@ npm install
 npm start
 ```
 
-Open `http://127.0.0.1:3000/`. Presenter tools (`/quiz/host.html` and `/quiz/scorebook.html`) ask for the presenter secret. On this machine, if `SPHINX_HOST_SECRET` is unset, the server prints a local-only secret at startup.
+`npm start` runs the API only. `GET http://127.0.0.1:3000/` returns `{"ok":true,"service":"amne151-sphinx-api"}`. Open the frontend from GitHub Pages, or serve the repo files with a static server and point that local page at the API. Presenter tools ask for the presenter secret. On this machine, if `SPHINX_HOST_SECRET` is unset, the server prints a local-only secret at startup. `npm test` starts the API with a test-only static flag so Playwright can load the quiz pages locally.
 
 Published hosting uses Postgres (`DATABASE_URL`) and the generated `SPHINX_HOST_SECRET`.
 

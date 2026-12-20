@@ -22,7 +22,7 @@ export async function loadPlaywright() {
   }
 }
 
-export async function startServer(port) {
+export async function startServer(port, { serveStatic = true } = {}) {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'sphinx-pglite-'));
   const child = spawn(process.execPath, ['server.js'], {
     cwd: ROOT,
@@ -31,7 +31,8 @@ export async function startServer(port) {
       PORT: String(port),
       SPHINX_HOST_SECRET: HOST_SECRET,
       PGLITE_DATA_DIR: dataDir,
-      NODE_ENV: 'test',
+      NODE_ENV: serveStatic ? 'test' : 'production',
+      SPHINX_TEST_STATIC: serveStatic ? '1' : '',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -95,7 +96,8 @@ export function hostHeaders(cookie) {
 }
 
 export async function loginHostPage(page, base) {
-  await page.goto(base + '/quiz/host.html', { waitUntil: 'networkidle' });
+  await page.goto(base + '/quiz/host.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('#secretInput, #startRoomBtn', { timeout: 10000 });
   if (await page.$('#secretInput')) {
     await page.fill('#secretInput', HOST_SECRET);
     await page.click('#loginBtn');

@@ -50,7 +50,11 @@ import {
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
-const HOST_PAGES = new Set(["/quiz/host.html", "/quiz/scorebook.html"]);
+const HEALTH = { ok: true, service: "amne151-sphinx-api" };
+
+function testStaticEnabled() {
+  return process.env.NODE_ENV === "test" && process.env.SPHINX_TEST_STATIC === "1";
+}
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -369,9 +373,10 @@ async function handleApi(req, res, url) {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://127.0.0.1");
+    const method = req.method || "GET";
     if (url.pathname.startsWith("/api/")) {
       res.corsHeaders = corsHeaders(req);
-      if ((req.method || "GET") === "OPTIONS") {
+      if (method === "OPTIONS") {
         handlePreflight(req, res);
         return;
       }
@@ -379,14 +384,15 @@ const server = http.createServer(async (req, res) => {
       if (handled === false) json(res, 404, { error: "Not found" });
       return;
     }
-    if (HOST_PAGES.has(url.pathname) && !(await hostAuthenticated(req))) {
-      const login = await readFile(path.join(ROOT, "quiz", "host-login.html"));
-      return send(res, 200, login, {
-        "content-type": "text/html; charset=utf-8",
-        "cache-control": "no-store",
-      });
+    if ((url.pathname === "/" || url.pathname === "/health") && (method === "GET" || method === "HEAD")) {
+      res.corsHeaders = corsHeaders(req);
+      return json(res, 200, HEALTH);
     }
-    await serveStatic(req, res, url.pathname);
+    if (testStaticEnabled()) {
+      await serveStatic(req, res, url.pathname);
+      return;
+    }
+    json(res, 404, { error: "Not found" });
   } catch (error) {
     const status = error.status || 500;
     if (!res.headersSent) {
@@ -399,5 +405,5 @@ await sql("SELECT 1");
 await syncQuizCatalog();
 
 server.listen(PORT, "0.0.0.0", () => {
-  console.log("AMNE 151 Oracle listening on http://127.0.0.1:" + PORT);
+  console.log("AMNE 151 Sphinx API listening on http://127.0.0.1:" + PORT);
 });
